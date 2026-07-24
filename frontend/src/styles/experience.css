@@ -1,0 +1,121 @@
+.experience-section {
+    padding: 100px 8%;
+}
+
+
+.experience-container {
+
+    margin-top: 50px;
+
+    display: grid;
+
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(300px, 1fr)
+    );
+
+    gap: 30px;
+
+}
+
+
+.experience-card {
+
+    padding: 30px;
+
+    border-radius: 20px;
+
+    background: rgba(255,255,255,0.05);
+
+    border: 1px solid rgba(255,255,255,0.1);
+
+    backdrop-filter: blur(15px);
+
+    transition: 0.3s ease;
+
+}
+
+
+.experience-card:hover {
+
+    transform: translateY(-8px);
+
+}
+
+
+.experience-top {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 20px;
+
+}
+
+
+.experience-top h2 {
+
+    font-size: 22px;
+
+}
+
+
+.experience-top span {
+
+    font-size: 14px;
+
+    opacity: .7;
+
+}
+
+
+.experience-card h3 {
+
+    margin-top: 15px;
+
+}
+
+
+.location {
+
+    margin: 15px 0;
+
+    opacity: .7;
+
+}
+
+
+.description {
+
+    line-height: 1.7;
+
+}
+
+
+.technology-list {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin-top: 20px;
+
+}
+
+
+.technology-list span {
+
+    padding: 7px 14px;
+
+    border-radius: 20px;
+
+    background: rgba(255,255,255,0.08);
+
+    font-size: 13px;
+
+}

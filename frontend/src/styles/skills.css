@@ -1,0 +1,293 @@
+.skills{
+
+padding:140px 8%;
+
+background:#0A0A0A;
+
+}
+
+.section-title{
+
+text-align:center;
+
+margin-bottom:80px;
+
+}
+
+.section-title span{
+
+color:#6C63FF;
+
+letter-spacing:4px;
+
+font-weight:600;
+
+}
+
+.section-title h2{
+
+font-size:3.8rem;
+
+font-family:Sora;
+
+margin:15px 0;
+
+}
+
+.section-title p{
+
+max-width:700px;
+
+margin:auto;
+
+color:#999;
+
+line-height:1.8;
+
+}
+
+.skills-grid{
+
+display:grid;
+
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+
+gap:35px;
+
+}
+
+.skill-card{
+
+position:relative;
+
+padding:40px;
+
+border-radius:24px;
+
+background:rgba(255,255,255,.04);
+
+backdrop-filter:blur(25px);
+
+border:1px solid rgba(255,255,255,.08);
+
+text-align:center;
+
+transition:.45s;
+
+overflow:hidden;
+
+}
+
+.skill-card:hover{
+
+transform:translateY(-14px);
+
+box-shadow:
+0 30px 60px rgba(108,99,255,.18);
+
+}
+
+.skill-card::before{
+
+content:"";
+
+position:absolute;
+
+width:220px;
+
+height:220px;
+
+border-radius:50%;
+
+background:radial-gradient(circle,var(--color),transparent 70%);
+
+top:-110px;
+
+right:-110px;
+
+opacity:.15;
+
+transition:.5s;
+
+}
+
+.skill-card:hover::before{
+
+transform:scale(1.5);
+
+}
+
+.circle{
+
+width:170px;
+
+height:170px;
+
+margin:auto;
+
+border-radius:50%;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+background:
+conic-gradient(
+var(--color)
+calc(var(--value)*1%),
+#222 0);
+
+position:relative;
+
+}
+
+.circle::after{
+
+content:"";
+
+position:absolute;
+
+width:130px;
+
+height:130px;
+
+background:#0A0A0A;
+
+border-radius:50%;
+
+}
+
+.skill-icon{
+
+position:relative;
+
+z-index:2;
+
+}
+
+.skill-icon img{
+
+width:55px;
+
+height:55px;
+
+transition:.4s;
+
+}
+
+.skill-card:hover img{
+
+transform:scale(1.2) rotate(8deg);
+
+}
+
+.skill-card h3{
+
+margin-top:35px;
+
+font-size:1.4rem;
+
+font-family:Sora;
+
+}
+
+.skill-card p{
+
+margin-top:10px;
+
+color:#A1A1AA;
+
+font-size:1rem;
+
+}
+.skill-card{
+
+    transition:
+        transform .4s ease,
+        box-shadow .4s ease;
+
+}
+
+.skill-card:hover{
+
+    box-shadow:
+        0 0 40px rgba(108,99,255,.25),
+        0 30px 70px rgba(108,99,255,.15);
+
+}
+.circle{
+
+    animation: float 4s ease-in-out infinite;
+
+}
+
+@keyframes float{
+
+    0%{
+
+        transform:translateY(0);
+
+    }
+
+    50%{
+
+        transform:translateY(-10px);
+
+    }
+
+    100%{
+
+        transform:translateY(0);
+
+    }
+
+}
+.skill-card:nth-child(4) img{
+
+    animation: spin 10s linear infinite;
+
+}
+
+@keyframes spin{
+
+    from{
+
+        transform:rotate(0deg);
+
+    }
+
+    to{
+
+        transform:rotate(360deg);
+
+    }
+
+}
+.skill-card::after{
+
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    background:
+        linear-gradient(
+            120deg,
+            transparent,
+            rgba(255,255,255,.08),
+            transparent);
+
+    transform:translateX(-100%);
+
+    transition:.8s;
+
+}
+
+.skill-card:hover::after{
+
+    transform:translateX(100%);
+
+}

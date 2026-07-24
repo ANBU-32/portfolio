@@ -1,0 +1,43 @@
+export function Hero() {
+  return `
+    <section class="hero">
+
+      <div class="hero-background"></div>
+
+      <div class="hero-content">
+
+        <p class="hero-tag">
+          B.E. Computer Science & Engineering
+        </p>
+
+        <h1 class="hero-title">
+          Anbuselvan V
+        </h1>
+
+        <h2 class="hero-subtitle">
+          Full Stack Developer
+        </h2>
+
+        <p class="hero-description">
+          I build fast, scalable, and modern web applications using HTML, CSS,
+          JavaScript, Node.js, Spring Boot, Gitup and MySQL with a focus on clean UI
+          and exceptional user experience.
+        </p>
+
+        <div class="hero-buttons">
+
+          <a href="#projects" class="btn primary">
+            View Projects
+          </a>
+
+          <a href="#contact" class="btn secondary">
+            Hire Me
+          </a>
+
+        </div>
+
+      </div>
+
+    </section>
+  `;
+}

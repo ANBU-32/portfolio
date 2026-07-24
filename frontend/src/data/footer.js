@@ -1,0 +1,117 @@
+export function initFooter() {
+
+    const button = document.getElementById("backToTop");
+
+    if (!button) return;
+
+    button.addEventListener("click", () => {
+
+        window.scrollTo({
+
+            top: 0,
+
+            behavior: "smooth"
+
+        });
+
+    });
+
+}
+export function Footer() {
+    return `
+<footer class="footer">
+
+    <div class="footer-container">
+
+        <div class="footer-brand">
+
+            <h2>Anbuselvan V</h2>
+
+            <p>Full Stack Developer</p>
+
+            <span>
+                Building modern, scalable, and user-friendly web applications
+                with Java, Spring Boot, React, MySQL, and modern web technologies.
+            </span>
+
+        </div>
+
+        <div class="footer-links">
+
+            <h3>Quick Links</h3>
+
+            <ul>
+
+                <li><a href="#hero">Home</a></li>
+
+                <li><a href="#about">About</a></li>
+
+                <li><a href="#skills">Skills</a></li>
+
+                <li><a href="#experience">Experience</a></li>
+
+                <li><a href="#projects">Projects</a></li>
+
+                <li><a href="#contact">Contact</a></li>
+
+            </ul>
+
+        </div>
+
+        <div class="footer-social">
+
+            <h3>Connect</h3>
+
+            <div class="footer-icons">
+
+                <a
+                    href="https://github.com/ANBU-32"
+                    target="_blank"
+                    aria-label="GitHub">
+
+                    <i class="fa-brands fa-github"></i>
+
+                </a>
+
+                <a
+                    href="mailto:anbumr983@gmail.com"
+                    aria-label="Email">
+
+                    <i class="fa-solid fa-envelope"></i>
+
+                </a>
+
+                <a
+                    href="tel:+916374242482"
+                    aria-label="Phone">
+
+                    <i class="fa-solid fa-phone"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+
+        <p>
+            © 2026 Anbuselvan V. All Rights Reserved.
+        </p>
+
+        <button
+            class="back-to-top"
+            id="backToTop"
+            aria-label="Back to Top">
+
+            <i class="fa-solid fa-arrow-up"></i>
+
+        </button>
+
+    </div>
+
+</footer>
+`;
+}

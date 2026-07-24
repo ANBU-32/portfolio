@@ -1,0 +1,175 @@
+.hero{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:0 8%;
+    position:relative;
+    overflow:hidden;
+}
+
+.hero-background{
+
+    position:absolute;
+    inset:0;
+
+    background:
+    radial-gradient(circle at top,#6C63FF25,transparent 45%),
+    radial-gradient(circle at bottom,#7F5AF025,transparent 45%),
+    radial-gradient(circle at center,#ffffff08,transparent 70%),
+    #0A0A0A;
+
+    z-index:-1;
+
+}
+
+.hero-content{
+
+    max-width:900px;
+
+}
+
+.hero-tag{
+
+    color:#6C63FF;
+
+    letter-spacing:3px;
+
+    text-transform:uppercase;
+
+    margin-bottom:20px;
+
+    font-weight:600;
+
+}
+
+.hero-title{
+
+    font-family:'Sora',sans-serif;
+
+    font-size:clamp(3rem,8vw,6rem);
+
+    line-height:1;
+
+    margin-bottom:15px;
+
+}
+
+.hero-subtitle{
+
+    font-size:clamp(1.5rem,3vw,2.5rem);
+
+    color:#A1A1AA;
+
+    margin-bottom:25px;
+
+}
+
+.hero-description{
+
+    max-width:700px;
+
+    margin:auto;
+
+    color:#cfcfcf;
+
+    font-size:1.1rem;
+
+    line-height:1.8;
+
+}
+
+.hero-buttons{
+
+    margin-top:45px;
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:20px;
+
+    flex-wrap:wrap;
+
+}
+
+.btn{
+
+    padding:15px 35px;
+
+    border-radius:50px;
+
+    font-weight:600;
+
+    transition:.3s;
+
+}
+
+.primary{
+
+    background:linear-gradient(
+    135deg,
+    #6C63FF,
+    #7F5AF0);
+
+    color:white;
+
+    box-shadow:
+    0 0 35px rgba(108,99,255,.3);
+
+}
+
+.primary:hover{
+
+    transform:translateY(-5px);
+
+    box-shadow:0 10px 35px rgba(108,99,255,.35);
+
+}
+
+.secondary{
+
+    border:1px solid rgba(255,255,255,.15);
+
+    background:rgba(255,255,255,.05);
+
+    backdrop-filter:blur(12px);
+
+}
+
+.secondary:hover{
+
+    background:rgba(255,255,255,.12);
+
+}
+
+.hero-title{
+
+    text-shadow:
+    0 0 30px rgba(108,99,255,.15);
+
+}
+
+.hero{
+
+    isolation:isolate;
+
+}
+
+.btn{
+
+    transition:
+    transform .35s,
+    box-shadow .35s,
+    background .35s;
+
+}
+
+.btn:hover{
+
+    transform:
+    translateY(-6px)
+    scale(1.04);
+
+}
