@@ -1,0 +1,64 @@
+package com.portfolio.backend.service.impl;
+
+import com.portfolio.backend.entity.Project;
+import com.portfolio.backend.repository.ProjectRepository;
+import com.portfolio.backend.service.ProjectService;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class ProjectServiceImpl implements ProjectService {
+
+    private final ProjectRepository projectRepository;
+
+    public ProjectServiceImpl(ProjectRepository projectRepository) {
+        this.projectRepository = projectRepository;
+    }
+
+
+    @Override
+    public List<Project> getAllProjects() {
+        return projectRepository.findAll();
+    }
+
+
+    @Override
+    public Project getProjectById(String id) {
+        return projectRepository.findById(id)
+                .orElse(null);
+    }
+
+
+    @Override
+    public Project saveProject(Project project) {
+        return projectRepository.save(project);
+    }
+
+
+    @Override
+    public Project updateProject(String id, Project project) {
+
+        Project existing = getProjectById(id);
+
+        if (existing == null) {
+            return null;
+        }
+
+        existing.setTitle(project.getTitle());
+        existing.setDescription(project.getDescription());
+        existing.setImage(project.getImage());
+        existing.setGithubUrl(project.getGithubUrl());
+        existing.setLiveUrl(project.getLiveUrl());
+        existing.setTechnologies(project.getTechnologies());
+        existing.setFeatured(project.isFeatured());
+
+        return projectRepository.save(existing);
+    }
+
+
+    @Override
+    public void deleteProject(String id) {
+        projectRepository.deleteById(id);
+    }
+}
