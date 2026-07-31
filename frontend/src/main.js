@@ -1,3 +1,9 @@
+import { MessagesPage } from "./admin/messages.js";
+import { ExperiencePage } from "./admin/experience.js";
+import { SkillsPage } from "./admin/skills.js";
+import { ProjectsPage } from "./admin/projects.js";
+import { AdminLogin } from "./admin/login.js";
+import { AdminDashboard } from "./admin/dashboard.js";
 import "./styles/global.css";
 import "./styles/navbar.css";
 import "./styles/hero.css";
@@ -25,6 +31,8 @@ import { Footer } from "./data/footer";
 import { initFooter } from "./data/footer";
 import { Experience } from "./components/Experience/experience.js";
 import { Services } from "./components/Services/services.js";
+
+
 document.querySelector("#app").innerHTML = `
     ${Navbar()}
     ${Hero()}
@@ -42,3 +50,84 @@ initAnimations();
 initLenis();
 initTiltCards();
 initFooter();
+function handleAdminRoute(){
+
+    const route = window.location.hash;
+
+
+    if(route === "#login"){
+
+        AdminLogin();
+
+        return true;
+
+    }
+
+
+    if(route === "#dashboard"){
+
+        const token = localStorage.getItem("token");
+
+
+        if(token){
+
+            AdminDashboard();
+
+        }
+        else{
+
+            window.location.hash = "#login";
+
+        }
+
+
+        return true;
+
+    }
+
+
+    if(route === "#projects"){
+
+        ProjectsPage();
+
+        return true;
+
+    }
+
+    if(route === "#skills"){
+
+    SkillsPage();
+
+    return true;
+
+}
+if(route === "#experience"){
+
+    ExperiencePage();
+
+    return true;
+
+}
+
+if(route === "#messages"){
+
+    MessagesPage();
+
+    return true;
+
+}
+
+
+    return false;
+
+}
+
+
+
+window.addEventListener(
+    "hashchange",
+    handleAdminRoute
+);
+
+
+handleAdminRoute();
