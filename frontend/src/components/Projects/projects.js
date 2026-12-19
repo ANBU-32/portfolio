@@ -2,6 +2,8 @@ import mbbs from "../../assets/projects/mbbs.png";
 import library from "../../assets/projects/library.png";
 import dashboard from "../../assets/projects/dashboard.png";
 import portfolio from "../../assets/projects/portfolio.png";
+import { getProjects } from "../../api/api.js";
+import { escapeHtml, safeExternalUrl, safeImageUrl } from "../../scripts/html.js";
 
 const projects = [
   {
@@ -21,8 +23,8 @@ const projects = [
     description:
       "Library management system with CRUD operations, Local Storage, Search and Filter.",
     tech: ["HTML", "CSS", "JavaScript"],
-    github: "#",
-    live: "#",
+    github: "https://github.com/ANBU-32/BOOK-LIBRARY",
+    live: "",
     image: library
   },
 
@@ -32,8 +34,8 @@ const projects = [
     description:
       "Responsive Admin Dashboard built using CSS Grid and Flexbox.",
     tech: ["HTML", "CSS", "Grid"],
-    github: "#",
-    live: "#",
+    github: "https://github.com/ANBU-32/Admin-Dashboard",
+    live: "",
     image: dashboard
   },
 
@@ -43,24 +45,26 @@ const projects = [
     description:
       "Modern animated developer portfolio.",
     tech: ["JavaScript", "GSAP", "Three.js"],
-    github: "#",
-    live: "#",
+    github: "https://github.com/ANBU-32/portfolio",
+    live: "",
     image: portfolio
   }
 ];
 
 function techBadges(stack) {
-  return stack.map(item => `<span>${item}</span>`).join("");
+  return stack.map(item => `<span>${escapeHtml(item)}</span>`).join("");
 }
 
 function projectCard(project) {
+  const github = safeExternalUrl(project.github);
+  const live = safeExternalUrl(project.live);
   return `
     <article class="project-card">
 
       <div class="project-image">
         <img
-          src="${project.image}"
-          alt="${project.title}"
+          src="${escapeHtml(project.image)}"
+          alt="${escapeHtml(project.title)}"
           loading="lazy"
         />
       </div>
@@ -68,12 +72,12 @@ function projectCard(project) {
       <div class="project-content">
 
         <span class="project-category">
-          ${project.category}
+          ${escapeHtml(project.category)}
         </span>
 
-        <h2>${project.title}</h2>
+        <h2>${escapeHtml(project.title)}</h2>
 
-        <p>${project.description}</p>
+        <p>${escapeHtml(project.description)}</p>
 
         <div class="project-tech">
           ${techBadges(project.tech)}
@@ -82,17 +86,21 @@ function projectCard(project) {
         <div class="project-links">
 
           <a
-            href="${project.github}"
+            href="${escapeHtml(github)}"
             target="_blank"
+            rel="noopener noreferrer"
             class="github-btn"
+            ${github ? "" : "hidden"}
           >
             GitHub
           </a>
 
           <a
-            href="${project.live}"
+            href="${escapeHtml(live)}"
             target="_blank"
+            rel="noopener noreferrer"
             class="live-btn"
+            ${live ? "" : "hidden"}
           >
             Live Demo
           </a>
@@ -125,6 +133,8 @@ A collection of projects showcasing responsive design,
 modern frontend development and real-world applications.
 </p>
 
+<p id="projectNotice" role="status" aria-live="polite"></p>
+
 </div>
 
 <div class="projects-grid">
@@ -137,4 +147,38 @@ ${projects.map(projectCard).join("")}
 
 `;
 
+}
+
+export async function initProjects() {
+  const grid = document.querySelector(".projects-grid");
+  if (!grid) return;
+
+  const notice = document.getElementById("projectNotice");
+  try {
+  const items = await getProjects();
+  if (!Array.isArray(items)) {
+    throw new Error("The projects API returned an invalid response.");
+  }
+  if (items.length === 0) return;
+
+    grid.innerHTML = items.map(project => {
+      const technologies = String(project.technologies || "")
+        .split(",")
+        .map(item => item.trim())
+        .filter(Boolean);
+      const image = safeImageUrl(project.image);
+      return projectCard({
+        title: project.title,
+        category: project.featured ? "Featured Project" : "Project",
+        description: project.description,
+        tech: technologies,
+        github: project.githubUrl,
+        live: project.liveUrl,
+        image: image || portfolio
+      });
+    }).join("");
+  } catch (error) {
+    console.error("Unable to load portfolio projects:", error);
+    if (notice) notice.textContent = "Showing featured projects; live project data is unavailable.";
+  }
 }

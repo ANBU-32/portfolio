@@ -1,3 +1,6 @@
+import { getSkills } from "../../api/api.js";
+import { escapeHtml, safeImageUrl } from "../../scripts/html.js";
+
 function skillCard(name, percent, color, icon) {
   return `
     <div class="skill-card">
@@ -6,13 +9,13 @@ function skillCard(name, percent, color, icon) {
 
             <div class="skill-icon">
 
-                <img src="${icon}" alt="${name}">
+                <img src="${escapeHtml(icon)}" alt="${escapeHtml(name)}">
 
             </div>
 
         </div>
 
-        <h3>${name}</h3>
+        <h3>${escapeHtml(name)}</h3>
 
         <p>${percent}%</p>
 
@@ -37,6 +40,8 @@ return `
 Building modern web applications using today's most powerful frontend technologies.
 
 </p>
+
+<p id="skillNotice" role="status" aria-live="polite"></p>
 
 </div>
 
@@ -83,4 +88,33 @@ ${skillCard(
 
 `;
 
+}
+
+export async function initSkills() {
+  const grid = document.querySelector(".skills-grid");
+  if (!grid) return;
+
+  const notice = document.getElementById("skillNotice");
+  try {
+    const skills = await getSkills();
+    if (!Array.isArray(skills)) {
+      throw new Error("The skills API returned an invalid response.");
+    }
+    if (skills.length === 0) return;
+
+    grid.innerHTML = skills.map(skill => {
+      const percent = Math.max(0, Math.min(100, Number(skill.proficiency) || 0));
+      const color = /^#[\da-f]{6}$/i.test(skill.color || "") ? skill.color : "#6C63FF";
+      const icon = safeImageUrl(skill.icon);
+      return skillCard(
+        skill.name,
+        percent,
+        color,
+        icon || "https://cdn.simpleicons.org/code/6C63FF"
+      );
+    }).join("");
+  } catch (error) {
+    console.error("Unable to load portfolio skills:", error);
+    if (notice) notice.textContent = "Showing featured skills; live skill data is unavailable.";
+  }
 }

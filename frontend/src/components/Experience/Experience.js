@@ -1,4 +1,6 @@
 import { experiences } from "../../data/experience.js";
+import { getExperience } from "../../api/api.js";
+import { escapeHtml } from "../../scripts/html.js";
 
 export function Experience() {
 
@@ -70,7 +72,41 @@ export function Experience() {
 
         </div>
 
+        <p id="experienceNotice" role="status" aria-live="polite"></p>
+
     </section>
 
     `;
+}
+
+export async function initExperience() {
+    const container = document.querySelector(".experience-container");
+    if (!container) return;
+
+    const notice = document.getElementById("experienceNotice");
+    try {
+        const items = await getExperience();
+        if (!Array.isArray(items)) {
+            throw new Error("The experience API returned an invalid response.");
+        }
+        if (items.length === 0) return;
+
+        container.innerHTML = items.map(item => `
+            <article class="experience-card">
+                <div class="experience-top">
+                    <h2>${escapeHtml(item.role)}</h2>
+                    <span>${escapeHtml(item.duration)}</span>
+                </div>
+                <h3>${escapeHtml(item.company)}</h3>
+                <p class="description">${escapeHtml(item.description)}</p>
+                <div class="technology-list">
+                    ${String(item.technologies || "").split(",").map(technology => technology.trim())
+                        .filter(Boolean).map(technology => `<span>${escapeHtml(technology)}</span>`).join("")}
+                </div>
+            </article>
+        `).join("");
+    } catch (error) {
+        console.error("Unable to load portfolio experience:", error);
+        if (notice) notice.textContent = "Showing featured experience; live experience data is unavailable.";
+    }
 }

@@ -13,18 +13,22 @@ export function AdminLogin() {
 
                 <form id="loginForm">
 
+                    <label for="username">Username</label>
                     <input
                         type="text"
                         id="username"
                         placeholder="Username"
+                        maxlength="100"
                         autocomplete="username"
                         required
                     >
 
+                    <label for="password">Password</label>
                     <input
                         type="password"
                         id="password"
                         placeholder="Password"
+                        maxlength="200"
                         autocomplete="current-password"
                         required
                     >
@@ -33,7 +37,7 @@ export function AdminLogin() {
                         Login
                     </button>
 
-                    <p id="error"></p>
+                    <p id="error" role="alert" aria-live="polite"></p>
 
                 </form>
 
@@ -74,12 +78,12 @@ export function AdminLogin() {
 
             });
 
-            const data = await response.json();
+            const data = await response.json().catch(() => ({}));
 
             if (!response.ok) {
 
                 error.textContent =
-                    data.message || "Invalid username or password";
+                    data.detail || data.message || "Invalid username or password";
 
                 loginBtn.disabled = false;
                 loginBtn.textContent = "Login";
@@ -97,9 +101,10 @@ export function AdminLogin() {
                 return;
             }
 
-            localStorage.setItem("token", data.token);
+            localStorage.removeItem("token");
+            sessionStorage.setItem("token", data.token);
 
-            window.location.hash = "#dashboard";
+            window.location.hash = "#admin/dashboard";
 
         } catch (err) {
 

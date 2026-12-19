@@ -2,13 +2,15 @@ package com.portfolio.backend.controller;
 
 import com.portfolio.backend.entity.Project;
 import com.portfolio.backend.service.ProjectService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/projects")
-@CrossOrigin(origins = "*")
 public class ProjectController {
 
     private final ProjectService projectService;
@@ -24,18 +26,27 @@ public class ProjectController {
 
     @GetMapping("/{id}")
     public Project getProjectById(@PathVariable String id) {
-        return projectService.getProjectById(id);
+        Project project = projectService.getProjectById(id);
+        if (project == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found.");
+        }
+        return project;
     }
 
     @PostMapping
-    public Project createProject(@RequestBody Project project) {
+    public Project createProject(@Valid @RequestBody Project project) {
+        project.setId(null);
         return projectService.saveProject(project);
     }
 
     @PutMapping("/{id}")
     public Project updateProject(@PathVariable String id,
-                                 @RequestBody Project project) {
-        return projectService.updateProject(id, project);
+                                 @Valid @RequestBody Project project) {
+        Project updated = projectService.updateProject(id, project);
+        if (updated == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found.");
+        }
+        return updated;
     }
 
     @DeleteMapping("/{id}")

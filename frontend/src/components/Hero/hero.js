@@ -1,6 +1,6 @@
 export function Hero() {
   return `
-    <section class="hero">
+    <section class="hero" id="home">
 
       <div class="hero-background"></div>
 
