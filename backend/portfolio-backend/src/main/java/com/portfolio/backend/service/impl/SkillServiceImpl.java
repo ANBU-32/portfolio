@@ -48,6 +48,7 @@ public class SkillServiceImpl implements SkillService {
         existing.setName(skill.getName());
         existing.setCategory(skill.getCategory());
         existing.setLevel(skill.getLevel());
+        existing.setProficiency(skill.getProficiency());
         existing.setIcon(skill.getIcon());
 
         return skillRepository.save(existing);

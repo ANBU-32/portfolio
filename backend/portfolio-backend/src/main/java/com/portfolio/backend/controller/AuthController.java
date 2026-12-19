@@ -6,11 +6,15 @@ import com.portfolio.backend.entity.User;
 import com.portfolio.backend.security.JwtService;
 import com.portfolio.backend.service.UserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.validation.annotation.Validated;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*")
+@Validated
 public class AuthController {
 
     private final JwtService jwtService;
@@ -31,34 +35,17 @@ public class AuthController {
 
     @PostMapping("/login")
     public LoginResponse login(
-            @RequestBody LoginRequest request) {
-
-
-        User user = userService
-                .findByUsername(request.getUsername());
-
-
-        if (user == null) {
-            throw new RuntimeException("User not found");
-        }
-
-
-        if (!passwordEncoder.matches(
+            @Valid @RequestBody LoginRequest request) {
+        User user = userService.findByUsername(request.getUsername());
+        if (user == null || !passwordEncoder.matches(
                 request.getPassword(),
                 user.getPassword())) {
-
-            throw new RuntimeException(
-                    "Invalid password"
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid username or password."
             );
         }
 
-
-        String token =
-                jwtService.generateToken(
-                        user.getUsername()
-                );
-
-
-        return new LoginResponse(token);
+        return new LoginResponse(jwtService.generateToken(user.getUsername()));
     }
 }

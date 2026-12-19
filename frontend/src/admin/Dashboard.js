@@ -27,7 +27,7 @@ export function AdminDashboard() {
                 <p>Manage all portfolio projects.</p>
 
                 <div class="actions">
-                    <button class="edit-btn" id="projectsBtn">
+                    <button class="edit-btn" data-route="projects">
                         Manage
                     </button>
                 </div>
@@ -41,7 +41,7 @@ export function AdminDashboard() {
                 <p>Manage skills section.</p>
 
                 <div class="actions">
-                    <button class="edit-btn" id="skillsBtn">
+                    <button class="edit-btn" data-route="skills">
                         Manage
                     </button>
                 </div>
@@ -55,7 +55,7 @@ export function AdminDashboard() {
                 <p>Manage experience section.</p>
 
                 <div class="actions">
-                    <button class="edit-btn" id="experienceBtn">
+                    <button class="edit-btn" data-route="experience">
                         Manage
                     </button>
                 </div>
@@ -69,7 +69,7 @@ export function AdminDashboard() {
                 <p>View contact messages.</p>
 
                 <div class="actions">
-                    <button class="primary-btn" id="messagesBtn">
+                    <button class="primary-btn" data-route="messages">
                         View
                     </button>
                 </div>
@@ -86,10 +86,17 @@ export function AdminDashboard() {
         .getElementById("logout")
         .addEventListener("click", () => {
 
+            sessionStorage.removeItem("token");
             localStorage.removeItem("token");
 
-            window.location.hash = "#login";
+            window.location.hash = "#admin/login";
 
         });
+
+    document.querySelectorAll("[data-route]").forEach(button => {
+        button.addEventListener("click", () => {
+            window.location.hash = `#admin/${button.dataset.route}`;
+        });
+    });
 
 }

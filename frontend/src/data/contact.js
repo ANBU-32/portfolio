@@ -86,7 +86,8 @@ export function Contact() {
 
                     <a
                     href="https://github.com/ANBU-32"
-                    target="_blank">
+                    target="_blank"
+                    rel="noopener noreferrer">
 
                     github.com/ANBU-32
 
@@ -101,17 +102,15 @@ export function Contact() {
 
                 <a
                 href="https://github.com/ANBU-32"
-                target="_blank">
+                target="_blank"
+                aria-label="GitHub"
+                rel="noopener noreferrer">
 
                     <i class="fa-brands fa-github"></i>
 
                 </a>
 
-                <a href="#">
-                    <i class="fa-brands fa-linkedin"></i>
-                </a>
-
-                <a href="mailto:anbumr983@gmail.com">
+                <a href="mailto:anbumr983@gmail.com" aria-label="Email">
                     <i class="fa-solid fa-envelope"></i>
                 </a>
 
@@ -132,11 +131,15 @@ export function Contact() {
                 <div class="input-group">
 
                     <input
+                    id="contactName"
+                    name="name"
                     type="text"
+                    autocomplete="name"
+                    maxlength="100"
                     required
                     placeholder=" ">
 
-                    <label>Your Name</label>
+                    <label for="contactName">Your Name</label>
 
                 </div>
 
@@ -144,11 +147,15 @@ export function Contact() {
                 <div class="input-group">
 
                     <input
+                    id="contactEmail"
+                    name="email"
                     type="email"
+                    autocomplete="email"
+                    maxlength="254"
                     required
                     placeholder=" ">
 
-                    <label>Email Address</label>
+                    <label for="contactEmail">Email Address</label>
 
                 </div>
 
@@ -157,11 +164,14 @@ export function Contact() {
                 <div class="input-group">
 
                     <input
+                    id="contactSubject"
+                    name="subject"
                     type="text"
+                    maxlength="200"
                     required
                     placeholder=" ">
 
-                    <label>Subject</label>
+                    <label for="contactSubject">Subject</label>
 
                 </div>
 
@@ -170,11 +180,14 @@ export function Contact() {
                 <div class="input-group">
 
                     <textarea
+                    id="contactMessage"
+                    name="message"
                     rows="7"
+                    maxlength="5000"
                     required
                     placeholder=" "></textarea>
 
-                    <label>Your Message</label>
+                    <label for="contactMessage">Your Message</label>
 
                 </div>
 
@@ -189,6 +202,8 @@ export function Contact() {
                     <i class="fa-solid fa-paper-plane"></i>
 
                 </button>
+
+                <p class="form-status" role="status" aria-live="polite"></p>
 
             </form>
 

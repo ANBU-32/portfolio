@@ -2,6 +2,7 @@ package com.portfolio.backend.security;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -11,12 +12,15 @@ import java.util.Date;
 @Service
 public class JwtService {
 
-    // Change this to a long random secret before deploying
-    private static final String SECRET =
-            "mySuperSecretKeyForPortfolioApplication12345678901234567890";
+    private final SecretKey key;
 
-    private final SecretKey key =
-            Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
+    public JwtService(@Value("${app.jwt.secret}") String secret) {
+        byte[] secretBytes = secret.getBytes(StandardCharsets.UTF_8);
+        if (secretBytes.length < 32) {
+            throw new IllegalStateException("JWT_SECRET must be at least 32 bytes.");
+        }
+        this.key = Keys.hmacShaKeyFor(secretBytes);
+    }
 
     public String generateToken(String username) {
 

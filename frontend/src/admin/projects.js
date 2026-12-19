@@ -4,6 +4,7 @@ import {
     updateProject,
     deleteProject
 } from "../api/api.js";
+import { escapeHtml, safeImageUrl } from "../scripts/html.js";
 
 import "./admin.css";
 
@@ -11,7 +12,17 @@ export async function ProjectsPage() {
 
     const app = document.querySelector("#app");
 
-    const projects = await getProjects();
+    let projects;
+    try {
+        projects = await getProjects();
+        if (!Array.isArray(projects)) {
+            throw new Error("The projects API returned an invalid response.");
+        }
+    } catch (error) {
+        console.error("Unable to load projects:", error);
+        app.innerHTML = `<div class="dashboard"><p role="alert">Unable to load projects. Please check the server and try again.</p></div>`;
+        return;
+    }
 
     app.innerHTML = `
 
@@ -43,19 +54,19 @@ export async function ProjectsPage() {
                 <div class="admin-card">
 
                     <img
-                        src="${project.image}"
-                        alt="${project.title}"
+                        src="${escapeHtml(safeImageUrl(project.image))}"
+                        alt="${escapeHtml(project.title)}"
                     >
 
-                    <h2>${project.title}</h2>
+                    <h2>${escapeHtml(project.title)}</h2>
 
-                    <p>${project.description}</p>
+                    <p>${escapeHtml(project.description)}</p>
 
                     <p>
 
                         <strong>Tech:</strong>
 
-                        ${project.technologies}
+                        ${escapeHtml(project.technologies)}
 
                     </p>
 
@@ -71,14 +82,14 @@ export async function ProjectsPage() {
 
                         <button
                             class="edit-btn"
-                            data-id="${project.id}"
+                            data-id="${escapeHtml(project.id)}"
                         >
                             Edit
                         </button>
 
                         <button
                             class="delete-btn"
-                            data-id="${project.id}"
+                            data-id="${escapeHtml(project.id)}"
                         >
                             Delete
                         </button>
@@ -104,31 +115,39 @@ export async function ProjectsPage() {
                 <input
                     id="title"
                     placeholder="Project Title"
+                    maxlength="150"
+                    required
                 >
 
                 <textarea
                     id="description"
                     placeholder="Description"
+                    maxlength="2000"
+                    required
                 ></textarea>
 
                 <input
                     id="image"
                     placeholder="Image URL"
+                    maxlength="2048"
                 >
 
                 <input
                     id="githubUrl"
                     placeholder="GitHub URL"
+                    maxlength="2048"
                 >
 
                 <input
                     id="liveUrl"
                     placeholder="Live URL"
+                    maxlength="2048"
                 >
 
                 <input
                     id="technologies"
                     placeholder="Technologies"
+                    maxlength="500"
                 >
 
                 <label>
@@ -159,6 +178,8 @@ export async function ProjectsPage() {
                     </button>
 
                 </div>
+
+                <p id="projectStatus" role="status" aria-live="polite"></p>
 
             </div>
 
@@ -256,20 +277,24 @@ export async function ProjectsPage() {
             };
 
 
-            if (editingId) {
-
-                await updateProject(editingId, project);
-
-            } else {
-
-                await addProject(project);
-
+            const saveButton = document.getElementById("saveProject");
+            const status = document.getElementById("projectStatus");
+            saveButton.disabled = true;
+            status.textContent = "Saving...";
+            try {
+                if (editingId) {
+                    await updateProject(editingId, project);
+                } else {
+                    await addProject(project);
+                }
+                closeModal();
+                await ProjectsPage();
+            } catch (error) {
+                console.error("Unable to save project:", error);
+                status.textContent = "Unable to save the project. Please check your input and try again.";
+            } finally {
+                saveButton.disabled = false;
             }
-
-
-            closeModal();
-
-            ProjectsPage();
 
         };
 
@@ -303,9 +328,13 @@ export async function ProjectsPage() {
 
                 }
 
-                await deleteProject(button.dataset.id);
-
-                ProjectsPage();
+                try {
+                    await deleteProject(button.dataset.id);
+                    await ProjectsPage();
+                } catch (error) {
+                    console.error("Unable to delete project:", error);
+                    window.alert("Unable to delete this project. Please try again.");
+                }
 
             };
 
@@ -316,7 +345,7 @@ export async function ProjectsPage() {
         .getElementById("back")
         .onclick = () => {
 
-            window.location.hash = "#dashboard";
+            window.location.hash = "#admin/dashboard";
 
         };
 
