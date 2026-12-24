@@ -13,6 +13,8 @@ public class Project {
 
     private String title;
 
+    private String category;
+
     private String description;
 
     private String image;

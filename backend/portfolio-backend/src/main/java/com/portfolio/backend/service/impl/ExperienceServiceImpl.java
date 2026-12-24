@@ -48,6 +48,7 @@ public class ExperienceServiceImpl implements ExperienceService {
         existing.setCompany(experience.getCompany());
         existing.setRole(experience.getRole());
         existing.setDuration(experience.getDuration());
+        existing.setLocation(experience.getLocation());
         existing.setDescription(experience.getDescription());
         existing.setTechnologies(experience.getTechnologies());
 

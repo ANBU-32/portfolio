@@ -46,6 +46,7 @@ public class ProjectServiceImpl implements ProjectService {
         }
 
         existing.setTitle(project.getTitle());
+        existing.setCategory(project.getCategory());
         existing.setDescription(project.getDescription());
         existing.setImage(project.getImage());
         existing.setGithubUrl(project.getGithubUrl());

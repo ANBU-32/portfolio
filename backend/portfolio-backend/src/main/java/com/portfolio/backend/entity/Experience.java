@@ -21,6 +21,8 @@ public class Experience {
 
     private String duration;
 
+    private String location;
+
     private String description;
 
     private String technologies;
