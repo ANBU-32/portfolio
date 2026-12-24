@@ -22,7 +22,20 @@ const apiRequest = async (url, options = {}) => {
     );
 
 
-    return response.json();
+    const contentType = response.headers.get("content-type");
+    const isJson = contentType?.includes("application/json");
+    const data = isJson ? await response.json() : await response.text();
+
+    if (!response.ok) {
+        const error = new Error(
+            (isJson ? data.message : data) ||
+            `Request failed with status ${response.status}`
+        );
+        error.status = response.status;
+        throw error;
+    }
+
+    return data;
 
 };
 
@@ -43,6 +56,12 @@ export const getExperience = () =>
 export const getMessages = () =>
     apiRequest("/contact");
 
+export const sendMessage = (message) =>
+    apiRequest("/contact", {
+        method: "POST",
+        body: JSON.stringify(message)
+    });
+
 
 // required for login.js
 export default API_BASE_URL;
@@ -50,31 +69,65 @@ export default API_BASE_URL;
 // PROJECT CRUD
 
 export async function addProject(project) {
-    const response = await fetch("http://localhost:8080/api/projects", {
+    return apiRequest("/projects", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
         body: JSON.stringify(project)
     });
-
-    return response.json();
 }
 
 export async function updateProject(id, project) {
-    const response = await fetch(`http://localhost:8080/api/projects/${id}`, {
+    return apiRequest(`/projects/${id}`, {
         method: "PUT",
-        headers: {
-            "Content-Type": "application/json"
-        },
         body: JSON.stringify(project)
     });
-
-    return response.json();
 }
 
 export async function deleteProject(id) {
-    await fetch(`http://localhost:8080/api/projects/${id}`, {
+    await apiRequest(`/projects/${id}`, {
+        method: "DELETE"
+    });
+}
+
+// SKILL CRUD
+
+export async function addSkill(skill) {
+    return apiRequest("/skills", {
+        method: "POST",
+        body: JSON.stringify(skill)
+    });
+}
+
+export async function updateSkill(id, skill) {
+    return apiRequest(`/skills/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(skill)
+    });
+}
+
+export async function deleteSkill(id) {
+    await apiRequest(`/skills/${id}`, {
+        method: "DELETE"
+    });
+}
+
+// EXPERIENCE CRUD
+
+export async function addExperience(experience) {
+    return apiRequest("/experience", {
+        method: "POST",
+        body: JSON.stringify(experience)
+    });
+}
+
+export async function updateExperience(id, experience) {
+    return apiRequest(`/experience/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(experience)
+    });
+}
+
+export async function deleteExperience(id) {
+    await apiRequest(`/experience/${id}`, {
         method: "DELETE"
     });
 }

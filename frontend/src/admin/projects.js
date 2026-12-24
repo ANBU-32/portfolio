@@ -49,6 +49,10 @@ export async function ProjectsPage() {
 
                     <h2>${project.title}</h2>
 
+                    <p>
+                        <strong>${project.category || "Project"}</strong>
+                    </p>
+
                     <p>${project.description}</p>
 
                     <p>

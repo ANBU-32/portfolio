@@ -26,7 +26,7 @@ import "./styles/skills.css";
 import { Skills } from "./components/Skills/skills";
 import { initTiltCards } from "./scripts/utils";
 import { Projects } from "./components/Projects/projects";
-import { Contact } from "./data/contact";
+import { Contact, initContact } from "./data/contact";
 import { Footer } from "./data/footer";
 import { initFooter } from "./data/footer";
 import { Experience } from "./components/Experience/experience.js";
@@ -50,6 +50,7 @@ initAnimations();
 initLenis();
 initTiltCards();
 initFooter();
+initContact();
 function handleAdminRoute(){
 
     const route = window.location.hash;

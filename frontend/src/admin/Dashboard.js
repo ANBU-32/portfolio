@@ -92,4 +92,19 @@ export function AdminDashboard() {
 
         });
 
+    const routes = {
+        projectsBtn: "#projects",
+        skillsBtn: "#skills",
+        experienceBtn: "#experience",
+        messagesBtn: "#messages"
+    };
+
+    Object.entries(routes).forEach(([buttonId, route]) => {
+        document
+            .getElementById(buttonId)
+            .addEventListener("click", () => {
+                window.location.hash = route;
+            });
+    });
+
 }

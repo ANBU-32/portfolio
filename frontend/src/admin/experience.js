@@ -1,109 +1,253 @@
-import { getExperience } from "../api/api.js";
+import {
+    getExperience,
+    addExperience,
+    updateExperience,
+    deleteExperience
+} from "../api/api.js";
 import "./admin.css";
 
-
-export async function ExperiencePage(){
-
-
+export async function ExperiencePage() {
     const app = document.querySelector("#app");
-
-
     const experiences = await getExperience();
 
-
-
     app.innerHTML = `
-
-
-        <div class="dashboard">
-
-
-            <header>
-
-                <h1>
-                    Experience Management
-                </h1>
-
-
-                <button id="back">
-                    Dashboard
-                </button>
-
-
+        <div class="dashboard management-page">
+            <header class="admin-header">
+                <div>
+                    <span class="page-eyebrow">Professional journey</span>
+                    <h1>Experience Management</h1>
+                    <p class="page-description">
+                        Manage the roles and projects shown in your timeline.
+                    </p>
+                </div>
+                <div class="header-actions">
+                    <button id="addExperience" class="primary-btn">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        Add Experience
+                    </button>
+                    <button id="back" class="secondary-btn">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                        Dashboard
+                    </button>
+                </div>
             </header>
 
-
-
-            <button id="addExperience">
-                Add Experience
-            </button>
-
-
-
-            <div class="admin-cards">
-
-
-                ${
-                    experiences.map(exp=>`
-
-                        <div class="card">
-
-
-                            <h2>
-                                ${exp.company}
-                            </h2>
-
-
-                            <p>
-                                ${exp.role}
-                            </p>
-
-
-                            <p>
-                                ${exp.duration}
-                            </p>
-
-
-                            <p>
-                                ${exp.description}
-                            </p>
-
-
-
-                            <button>
-                                Edit
-                            </button>
-
-
-                            <button>
-                                Delete
-                            </button>
-
-
-                        </div>
-
-
-                    `).join("")
-                }
-
-
+            <div class="management-summary">
+                <span id="experienceCount">0 entries</span>
             </div>
+            <div class="experience-timeline" id="experienceGrid"></div>
 
-
+            <div id="experienceModal" class="modal hidden">
+                <form id="experienceForm" class="modal-content">
+                    <h2 id="experienceModalTitle">Add Experience</h2>
+                    <input id="experienceRole" name="role" placeholder="Role" required>
+                    <input id="experienceCompany"
+                           name="company"
+                           placeholder="Company"
+                           required>
+                    <input id="experienceDuration"
+                           name="duration"
+                           placeholder="Duration"
+                           required>
+                    <input id="experienceLocation"
+                           name="location"
+                           placeholder="Location"
+                           required>
+                    <textarea id="experienceDescription"
+                              name="description"
+                              rows="5"
+                              placeholder="Description"
+                              required></textarea>
+                    <input id="experienceTechnologies"
+                           name="technologies"
+                           placeholder="Technologies (comma separated)"
+                           required>
+                    <div class="actions">
+                        <button type="submit" class="primary-btn">Save</button>
+                        <button id="cancelExperience"
+                                type="button"
+                                class="secondary-btn">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
-
-
     `;
 
+    const grid = app.querySelector("#experienceGrid");
+    const count = app.querySelector("#experienceCount");
+    count.textContent =
+        `${experiences.length} ${experiences.length === 1 ? "entry" : "entries"}`;
 
+    if (experiences.length === 0) {
+        grid.appendChild(createEmptyState(
+            "fa-solid fa-briefcase",
+            "No experience added yet",
+            "Add your first role to build your professional timeline."
+        ));
+    }
 
-    document
-    .getElementById("back")
-    .onclick=()=>{
+    experiences.forEach(experience => {
+        const card = document.createElement("article");
+        card.className = "experience-management-card";
 
-        window.location.hash="dashboard";
+        const marker = document.createElement("div");
+        marker.className = "timeline-marker";
+        marker.innerHTML =
+            '<i class="fa-solid fa-briefcase" aria-hidden="true"></i>';
 
+        const content = document.createElement("div");
+        content.className = "experience-card-content";
+
+        const header = document.createElement("div");
+        header.className = "experience-card-header";
+        const role = document.createElement("h2");
+        role.textContent = experience.role || "Untitled role";
+        const duration = document.createElement("span");
+        duration.className = "duration-badge";
+        duration.textContent = experience.duration || "Duration not set";
+        header.append(role, duration);
+
+        const company = document.createElement("h3");
+        company.textContent = experience.company || "Company not set";
+
+        const location = document.createElement("p");
+        location.className = "experience-location";
+        location.innerHTML =
+            '<i class="fa-solid fa-location-dot" aria-hidden="true"></i>';
+        location.append(document.createTextNode(
+            ` ${experience.location || "Location not set"}`
+        ));
+
+        const description = document.createElement("p");
+        description.className = "experience-description";
+        description.textContent = experience.description || "";
+
+        const technologies = document.createElement("div");
+        technologies.className = "technology-tags";
+        (experience.technologies || "")
+            .split(",")
+            .map(item => item.trim())
+            .filter(Boolean)
+            .forEach(technology => {
+                const tag = document.createElement("span");
+                tag.textContent = technology;
+                technologies.appendChild(tag);
+            });
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+        actions.innerHTML = `
+            <button class="edit-btn" type="button" data-id="${experience.id}">Edit</button>
+            <button class="delete-btn" type="button" data-id="${experience.id}">Delete</button>
+        `;
+
+        content.append(
+            header,
+            company,
+            location,
+            description,
+            technologies,
+            actions
+        );
+        card.append(marker, content);
+        grid.appendChild(card);
+    });
+
+    app.querySelector("#back").onclick = () => {
+        window.location.hash = "#dashboard";
     };
 
+    const modal = app.querySelector("#experienceModal");
+    const form = app.querySelector("#experienceForm");
+    const title = app.querySelector("#experienceModalTitle");
+    const roleInput = app.querySelector("#experienceRole");
+    const companyInput = app.querySelector("#experienceCompany");
+    const durationInput = app.querySelector("#experienceDuration");
+    const locationInput = app.querySelector("#experienceLocation");
+    const descriptionInput = app.querySelector("#experienceDescription");
+    const technologiesInput = app.querySelector("#experienceTechnologies");
+    let editingId = null;
 
+    const openModal = (experience = null) => {
+        editingId = experience?.id || null;
+        title.textContent = experience ? "Edit Experience" : "Add Experience";
+        roleInput.value = experience?.role || "";
+        companyInput.value = experience?.company || "";
+        durationInput.value = experience?.duration || "";
+        locationInput.value = experience?.location || "";
+        descriptionInput.value = experience?.description || "";
+        technologiesInput.value = experience?.technologies || "";
+        modal.classList.remove("hidden");
+        roleInput.focus();
+    };
+
+    app.querySelector("#addExperience").onclick = () => openModal();
+    app.querySelector("#cancelExperience").onclick = () => {
+        modal.classList.add("hidden");
+    };
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const experience = {
+            role: roleInput.value.trim(),
+            company: companyInput.value.trim(),
+            duration: durationInput.value.trim(),
+            location: locationInput.value.trim(),
+            description: descriptionInput.value.trim(),
+            technologies: technologiesInput.value.trim()
+        };
+
+        try {
+            if (editingId) {
+                await updateExperience(editingId, experience);
+            } else {
+                await addExperience(experience);
+            }
+            await ExperiencePage();
+        } catch (error) {
+            console.error("Unable to save experience:", error);
+            alert("Unable to save the experience. Please try again.");
+        }
+    });
+
+    app.querySelectorAll(".edit-btn").forEach(button => {
+        button.onclick = () => {
+            const experience = experiences.find(
+                item => item.id === button.dataset.id
+            );
+            openModal(experience);
+        };
+    });
+
+    app.querySelectorAll(".delete-btn").forEach(button => {
+        button.onclick = async () => {
+            if (!confirm("Delete this experience?")) {
+                return;
+            }
+
+            try {
+                await deleteExperience(button.dataset.id);
+                await ExperiencePage();
+            } catch (error) {
+                console.error("Unable to delete experience:", error);
+                alert("Unable to delete the experience. Please try again.");
+            }
+        };
+    });
+}
+
+function createEmptyState(icon, title, description) {
+    const state = document.createElement("div");
+    state.className = "management-empty";
+    state.innerHTML = `
+        <div class="management-empty-icon">
+            <i class="${icon}" aria-hidden="true"></i>
+        </div>
+        <h2>${title}</h2>
+        <p>${description}</p>
+    `;
+    return state;
 }
