@@ -5,12 +5,14 @@ import com.portfolio.backend.dto.LoginResponse;
 import com.portfolio.backend.entity.User;
 import com.portfolio.backend.security.JwtService;
 import com.portfolio.backend.service.UserService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*")
 public class AuthController {
 
     private final JwtService jwtService;
@@ -31,7 +33,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public LoginResponse login(
-            @RequestBody LoginRequest request) {
+            @Valid @RequestBody LoginRequest request) {
 
 
         User user = userService
@@ -39,7 +41,7 @@ public class AuthController {
 
 
         if (user == null) {
-            throw new RuntimeException("User not found");
+            throw invalidCredentials();
         }
 
 
@@ -47,9 +49,7 @@ public class AuthController {
                 request.getPassword(),
                 user.getPassword())) {
 
-            throw new RuntimeException(
-                    "Invalid password"
-            );
+            throw invalidCredentials();
         }
 
 
@@ -60,5 +60,12 @@ public class AuthController {
 
 
         return new LoginResponse(token);
+    }
+
+    private ResponseStatusException invalidCredentials() {
+        return new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Invalid username or password"
+        );
     }
 }

@@ -2,6 +2,7 @@ package com.portfolio.backend.controller;
 
 import com.portfolio.backend.entity.Contact;
 import com.portfolio.backend.service.ContactService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,7 +23,7 @@ public class ContactController {
     }
 
     @PostMapping
-    public Contact saveMessage(@RequestBody Contact contact) {
+    public Contact saveMessage(@Valid @RequestBody Contact contact) {
         return service.saveMessage(contact);
     }
 
