@@ -49,6 +49,14 @@ public class ApiExceptionHandler {
                 .body(Map.of("message", message));
     }
 
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleNotFound(
+            ResourceNotFoundException exception) {
+
+        return ResponseEntity.status(404)
+                .body(Map.of("message", exception.getMessage()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleUnexpected(
             Exception exception) {

@@ -2,6 +2,9 @@ package com.portfolio.backend.controller;
 
 import com.portfolio.backend.entity.Project;
 import com.portfolio.backend.service.ProjectService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,24 +25,30 @@ public class ProjectController {
     }
 
     @GetMapping("/{id}")
-    public Project getProjectById(@PathVariable String id) {
-        return projectService.getProjectById(id);
+    public ResponseEntity<Project> getProjectById(
+            @PathVariable String id) {
+        return ResponseEntity.ok(projectService.getProjectById(id));
     }
 
     @PostMapping
-    public Project createProject(@RequestBody Project project) {
-        return projectService.saveProject(project);
+    public ResponseEntity<Project> createProject(
+            @Valid @RequestBody Project project) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(projectService.saveProject(project));
     }
 
     @PutMapping("/{id}")
-    public Project updateProject(@PathVariable String id,
-                                 @RequestBody Project project) {
-        return projectService.updateProject(id, project);
+    public ResponseEntity<Project> updateProject(
+            @PathVariable String id,
+            @Valid @RequestBody Project project) {
+        return ResponseEntity.ok(
+                projectService.updateProject(id, project)
+        );
     }
 
     @DeleteMapping("/{id}")
-    public String deleteProject(@PathVariable String id) {
+    public ResponseEntity<Void> deleteProject(@PathVariable String id) {
         projectService.deleteProject(id);
-        return "Project deleted successfully";
+        return ResponseEntity.noContent().build();
     }
 }

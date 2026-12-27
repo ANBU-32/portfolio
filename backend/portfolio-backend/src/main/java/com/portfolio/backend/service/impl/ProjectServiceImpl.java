@@ -1,6 +1,7 @@
 package com.portfolio.backend.service.impl;
 
 import com.portfolio.backend.entity.Project;
+import com.portfolio.backend.exception.ResourceNotFoundException;
 import com.portfolio.backend.repository.ProjectRepository;
 import com.portfolio.backend.service.ProjectService;
 import org.springframework.stereotype.Service;
@@ -26,7 +27,8 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public Project getProjectById(String id) {
         return projectRepository.findById(id)
-                .orElse(null);
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Project not found"));
     }
 
 
@@ -39,11 +41,9 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public Project updateProject(String id, Project project) {
 
-        Project existing = getProjectById(id);
-
-        if (existing == null) {
-            return null;
-        }
+        Project existing = projectRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Project not found"));
 
         existing.setTitle(project.getTitle());
         existing.setCategory(project.getCategory());
@@ -60,6 +60,10 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public void deleteProject(String id) {
+        if (!projectRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Project not found");
+        }
+
         projectRepository.deleteById(id);
     }
 }

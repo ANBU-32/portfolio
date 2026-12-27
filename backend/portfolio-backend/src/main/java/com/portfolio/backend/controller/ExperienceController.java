@@ -2,6 +2,9 @@ package com.portfolio.backend.controller;
 
 import com.portfolio.backend.entity.Experience;
 import com.portfolio.backend.service.ExperienceService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,25 +25,31 @@ public class ExperienceController {
     }
 
     @GetMapping("/{id}")
-    public Experience getExperience(@PathVariable String id) {
-        return service.getExperienceById(id);
+    public ResponseEntity<Experience> getExperience(
+            @PathVariable String id) {
+        return ResponseEntity.ok(service.getExperienceById(id));
     }
 
     @PostMapping
-    public Experience createExperience(@RequestBody Experience experience) {
-        return service.saveExperience(experience);
+    public ResponseEntity<Experience> createExperience(
+            @Valid @RequestBody Experience experience) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(service.saveExperience(experience));
     }
 
     @PutMapping("/{id}")
-    public Experience updateExperience(
+    public ResponseEntity<Experience> updateExperience(
             @PathVariable String id,
-            @RequestBody Experience experience) {
-        return service.updateExperience(id, experience);
+            @Valid @RequestBody Experience experience) {
+        return ResponseEntity.ok(
+                service.updateExperience(id, experience)
+        );
     }
 
     @DeleteMapping("/{id}")
-    public String deleteExperience(@PathVariable String id) {
+    public ResponseEntity<Void> deleteExperience(
+            @PathVariable String id) {
         service.deleteExperience(id);
-        return "Experience deleted successfully";
+        return ResponseEntity.noContent().build();
     }
 }

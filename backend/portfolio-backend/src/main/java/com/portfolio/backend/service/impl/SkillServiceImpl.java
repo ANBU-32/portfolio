@@ -1,6 +1,7 @@
 package com.portfolio.backend.service.impl;
 
 import com.portfolio.backend.entity.Skill;
+import com.portfolio.backend.exception.ResourceNotFoundException;
 import com.portfolio.backend.repository.SkillRepository;
 import com.portfolio.backend.service.SkillService;
 import org.springframework.stereotype.Service;
@@ -26,7 +27,8 @@ public class SkillServiceImpl implements SkillService {
     @Override
     public Skill getSkill(String id) {
         return skillRepository.findById(id)
-                .orElse(null);
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Skill not found"));
     }
 
 
@@ -39,16 +41,15 @@ public class SkillServiceImpl implements SkillService {
     @Override
     public Skill updateSkill(String id, Skill skill) {
 
-        Skill existing = getSkill(id);
-
-        if (existing == null) {
-            return null;
-        }
+        Skill existing = skillRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Skill not found"));
 
         existing.setName(skill.getName());
         existing.setCategory(skill.getCategory());
         existing.setLevel(skill.getLevel());
         existing.setIcon(skill.getIcon());
+        existing.setProficiency(skill.getProficiency());
 
         return skillRepository.save(existing);
     }
@@ -56,6 +57,10 @@ public class SkillServiceImpl implements SkillService {
 
     @Override
     public void deleteSkill(String id) {
+        if (!skillRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Skill not found");
+        }
+
         skillRepository.deleteById(id);
     }
 }

@@ -1,6 +1,7 @@
 package com.portfolio.backend.service.impl;
 
 import com.portfolio.backend.entity.Experience;
+import com.portfolio.backend.exception.ResourceNotFoundException;
 import com.portfolio.backend.repository.ExperienceRepository;
 import com.portfolio.backend.service.ExperienceService;
 import org.springframework.stereotype.Service;
@@ -26,7 +27,9 @@ public class ExperienceServiceImpl implements ExperienceService {
     @Override
     public Experience getExperienceById(String id) {
         return experienceRepository.findById(id)
-                .orElse(null);
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Experience not found"));
     }
 
 
@@ -39,11 +42,10 @@ public class ExperienceServiceImpl implements ExperienceService {
     @Override
     public Experience updateExperience(String id, Experience experience) {
 
-        Experience existing = getExperienceById(id);
-
-        if (existing == null) {
-            return null;
-        }
+        Experience existing = experienceRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Experience not found"));
 
         existing.setCompany(experience.getCompany());
         existing.setRole(experience.getRole());
@@ -58,6 +60,10 @@ public class ExperienceServiceImpl implements ExperienceService {
 
     @Override
     public void deleteExperience(String id) {
+        if (!experienceRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Experience not found");
+        }
+
         experienceRepository.deleteById(id);
     }
 }
