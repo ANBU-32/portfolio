@@ -1,6 +1,7 @@
 package com.portfolio.backend.security;
 
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -58,12 +59,19 @@ public class JwtService {
 
     public String extractUsername(String token) {
 
-        return Jwts.parser()
+        var claims = Jwts.parser()
                 .verifyWith(key)
                 .build()
                 .parseSignedClaims(token)
-                .getPayload()
-                .getSubject();
+                .getPayload();
+
+        if (claims.getExpiration() == null) {
+            throw new JwtException(
+                    "JWT expiration claim is required"
+            );
+        }
+
+        return claims.getSubject();
     }
 
     public boolean isTokenValid(String token, String username) {

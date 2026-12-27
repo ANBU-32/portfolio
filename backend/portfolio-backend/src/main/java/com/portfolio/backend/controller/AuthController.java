@@ -4,8 +4,10 @@ import com.portfolio.backend.dto.LoginRequest;
 import com.portfolio.backend.dto.LoginResponse;
 import com.portfolio.backend.entity.User;
 import com.portfolio.backend.security.JwtService;
+import com.portfolio.backend.security.LoginAttemptLimiter;
 import com.portfolio.backend.service.UserService;
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -18,22 +20,32 @@ public class AuthController {
     private final JwtService jwtService;
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
+    private final LoginAttemptLimiter loginAttemptLimiter;
 
 
     public AuthController(
             JwtService jwtService,
             UserService userService,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            LoginAttemptLimiter loginAttemptLimiter) {
 
         this.jwtService = jwtService;
         this.userService = userService;
         this.passwordEncoder = passwordEncoder;
+        this.loginAttemptLimiter = loginAttemptLimiter;
     }
 
 
     @PostMapping("/login")
     public LoginResponse login(
-            @Valid @RequestBody LoginRequest request) {
+            @Valid @RequestBody LoginRequest request,
+            HttpServletRequest servletRequest) {
+
+        String clientKey = servletRequest.getRemoteAddr();
+
+        if (loginAttemptLimiter.isBlocked(clientKey)) {
+            throw tooManyAttempts();
+        }
 
 
         User user = userService
@@ -41,6 +53,9 @@ public class AuthController {
 
 
         if (user == null) {
+            if (!loginAttemptLimiter.tryRecordFailure(clientKey)) {
+                throw tooManyAttempts();
+            }
             throw invalidCredentials();
         }
 
@@ -49,8 +64,13 @@ public class AuthController {
                 request.getPassword(),
                 user.getPassword())) {
 
+            if (!loginAttemptLimiter.tryRecordFailure(clientKey)) {
+                throw tooManyAttempts();
+            }
             throw invalidCredentials();
         }
+
+        loginAttemptLimiter.reset(clientKey);
 
 
         String token =
@@ -66,6 +86,13 @@ public class AuthController {
         return new ResponseStatusException(
                 HttpStatus.UNAUTHORIZED,
                 "Invalid username or password"
+        );
+    }
+
+    private ResponseStatusException tooManyAttempts() {
+        return new ResponseStatusException(
+                HttpStatus.TOO_MANY_REQUESTS,
+                "Too many login attempts. Try again later."
         );
     }
 }

@@ -4,6 +4,14 @@ const API_BASE_URL = "http://localhost:8080/api";
 const apiRequest = async (url, options = {}) => {
 
     const token = localStorage.getItem("token");
+    const headers = {
+        "Content-Type": "application/json",
+        ...options.headers
+    };
+
+    if (typeof token === "string" && token.trim()) {
+        headers.Authorization = `Bearer ${token.trim()}`;
+    }
 
 
     const response = await fetch(
@@ -11,13 +19,7 @@ const apiRequest = async (url, options = {}) => {
         {
             ...options,
 
-            headers: {
-                "Content-Type": "application/json",
-
-                Authorization: `Bearer ${token}`,
-
-                ...options.headers
-            }
+            headers
         }
     );
 

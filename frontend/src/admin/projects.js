@@ -4,6 +4,7 @@ import {
     updateProject,
     deleteProject
 } from "../api/api.js";
+import { createProjectCard } from "./projectCard.js";
 
 import "./admin.css";
 
@@ -36,64 +37,7 @@ export async function ProjectsPage() {
         </header>
 
 
-        <div class="admin-grid">
-
-            ${projects.map(project => `
-
-                <div class="admin-card">
-
-                    <img
-                        src="${project.image}"
-                        alt="${project.title}"
-                    >
-
-                    <h2>${project.title}</h2>
-
-                    <p>
-                        <strong>${project.category || "Project"}</strong>
-                    </p>
-
-                    <p>${project.description}</p>
-
-                    <p>
-
-                        <strong>Tech:</strong>
-
-                        ${project.technologies}
-
-                    </p>
-
-                    <p>
-
-                        <strong>Featured:</strong>
-
-                        ${project.featured ? "Yes" : "No"}
-
-                    </p>
-
-                    <div class="actions">
-
-                        <button
-                            class="edit-btn"
-                            data-id="${project.id}"
-                        >
-                            Edit
-                        </button>
-
-                        <button
-                            class="delete-btn"
-                            data-id="${project.id}"
-                        >
-                            Delete
-                        </button>
-
-                    </div>
-
-                </div>
-
-            `).join("")}
-
-        </div>
+        <div id="projectsGrid" class="admin-grid"></div>
 
 
 
@@ -171,6 +115,14 @@ export async function ProjectsPage() {
     </div>
 
     `;
+
+    const projectsGrid = document.getElementById("projectsGrid");
+
+    projects.forEach(project => {
+        projectsGrid.appendChild(
+            createProjectCard(project, document)
+        );
+    });
 
     let editingId = null;
 

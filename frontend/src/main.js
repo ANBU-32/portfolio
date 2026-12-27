@@ -31,6 +31,7 @@ import { Footer } from "./data/footer";
 import { initFooter } from "./data/footer";
 import { Experience } from "./components/Experience/experience.js";
 import { Services } from "./components/Services/services.js";
+import { guardAdminRoute } from "./admin/adminRoute.js";
 
 
 document.querySelector("#app").innerHTML = `
@@ -54,6 +55,10 @@ initContact();
 function handleAdminRoute(){
 
     const route = window.location.hash;
+
+    if (!guardAdminRoute(route, localStorage, window.location)) {
+        return true;
+    }
 
 
     if(route === "#login"){
