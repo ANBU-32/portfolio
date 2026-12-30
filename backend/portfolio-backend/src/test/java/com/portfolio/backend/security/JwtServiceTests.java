@@ -78,6 +78,23 @@ class JwtServiceTests {
     }
 
     @Test
+    void rejectsTokenSignedWithAnotherKey() {
+        JwtService service = new JwtService(SECRET, 86400000);
+        SecretKey wrongKey = Keys.hmacShaKeyFor(
+                "different-test-signing-key-with-enough-bytes"
+                        .getBytes(StandardCharsets.UTF_8)
+        );
+        String token = Jwts.builder()
+                .subject("admin")
+                .expiration(new Date(System.currentTimeMillis() + 60_000))
+                .signWith(wrongKey)
+                .compact();
+
+        assertThatThrownBy(() -> service.extractUsername(token))
+                .isInstanceOf(JwtException.class);
+    }
+
+    @Test
     void rejectsMalformedToken() {
         JwtService service = new JwtService(SECRET, 86400000);
 

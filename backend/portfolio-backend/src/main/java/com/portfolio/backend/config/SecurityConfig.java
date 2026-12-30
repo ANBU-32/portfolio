@@ -55,6 +55,11 @@ public class SecurityConfig {
                                 "/api/auth/login"
                         ).permitAll()
 
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/health"
+                        ).permitAll()
+
                         // Public portfolio data
                         .requestMatchers(
                                 HttpMethod.GET,

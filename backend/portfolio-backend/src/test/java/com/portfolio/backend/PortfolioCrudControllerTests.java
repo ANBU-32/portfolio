@@ -1,6 +1,7 @@
 package com.portfolio.backend;
 
 import com.portfolio.backend.entity.Experience;
+import com.portfolio.backend.entity.Contact;
 import com.portfolio.backend.entity.Project;
 import com.portfolio.backend.entity.Skill;
 import com.portfolio.backend.repository.ExperienceRepository;
@@ -15,8 +16,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -27,15 +30,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
-        "app.jwt.secret=test-secret-that-is-at-least-32-bytes-long",
-        "spring.autoconfigure.exclude="
-                + "org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration,"
-                + "org.springframework.boot.autoconfigure.data.mongo.MongoDataAutoConfiguration,"
-                + "org.springframework.boot.autoconfigure.data.mongo.MongoRepositoriesAutoConfiguration"
+        "app.jwt.secret=test-secret-that-is-at-least-32-bytes-long"
 })
+@ActiveProfiles("test")
 @AutoConfigureMockMvc
 @WithMockUser(username = "admin", roles = "ADMIN")
 class PortfolioCrudControllerTests {
@@ -248,6 +249,36 @@ class PortfolioCrudControllerTests {
     }
 
     @Test
+    void contactSubmissionReadAndDeleteUseExpectedResponses() throws Exception {
+        Contact saved = new Contact();
+        saved.setId("contact-1");
+        saved.setName("Ada");
+        saved.setEmail("ada@example.com");
+        saved.setSubject("Hello");
+        saved.setMessage("A message");
+        when(contactRepository.save(any(Contact.class))).thenReturn(saved);
+        when(contactRepository.findAll()).thenReturn(List.of(saved));
+
+        mockMvc.perform(
+                        post("/api/contact")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(validContactJson())
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Ada"));
+
+        mockMvc.perform(get("/api/contact"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].email").value("ada@example.com"));
+
+        mockMvc.perform(delete("/api/contact/contact-1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("Message deleted successfully"));
+
+        verify(contactRepository).deleteById("contact-1");
+    }
+
+    @Test
     void projectValidationRejectsMissingAndInvalidFields() throws Exception {
         mockMvc.perform(
                         post("/api/projects")
@@ -313,7 +344,6 @@ class PortfolioCrudControllerTests {
                                           "company":" ",
                                           "role":" ",
                                           "duration":" ",
-                                          "location":" ",
                                           "description":" ",
                                           "technologies":" "
                                         }
@@ -321,6 +351,81 @@ class PortfolioCrudControllerTests {
                 )
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").exists());
+    }
+
+    @Test
+    void experienceValidationAllowsNullLocationAndKeepsLocationLengthLimit()
+            throws Exception {
+        when(experienceRepository.save(any(Experience.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        mockMvc.perform(
+                        post("/api/experience")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(validExperienceJson(null))
+                )
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.location")
+                        .value(org.hamcrest.Matchers.nullValue()));
+
+        mockMvc.perform(
+                        post("/api/experience")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(validExperienceJson("x".repeat(201)))
+                )
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").exists());
+    }
+
+    @Test
+    void experienceValidationStillRequiresOtherFieldsWhenLocationIsNull()
+            throws Exception {
+        mockMvc.perform(
+                        post("/api/experience")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {
+                                          "company":" ",
+                                          "role":"Developer",
+                                          "duration":"2025",
+                                          "location":null,
+                                          "description":"Built services",
+                                          "technologies":"Java"
+                                        }
+                                        """)
+                )
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").exists());
+    }
+
+    @Test
+    void contactValidationRejectsInvalidEmailAndBlankMessage() throws Exception {
+        mockMvc.perform(
+                        post("/api/contact")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {
+                                          "name":"Ada",
+                                          "email":"not-an-email",
+                                          "subject":"Hello",
+                                          "message":" "
+                                        }
+                                        """)
+                )
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").isString())
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
+    @Test
+    void malformedJsonUsesConsistentErrorShape() throws Exception {
+        mockMvc.perform(
+                        post("/api/projects")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"title\":" )
+                )
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Malformed request"));
     }
 
     @Test
@@ -391,14 +496,29 @@ class PortfolioCrudControllerTests {
     }
 
     private static String validExperienceJson() {
+        return validExperienceJson("Remote");
+    }
+
+    private static String validExperienceJson(String location) {
         return """
                 {
                   "company":"Example Co",
                   "role":"Developer",
                   "duration":"2025",
-                  "location":"Remote",
+                  "location":%s,
                   "description":"Built services",
                   "technologies":"Java"
+                }
+                """.formatted(location == null ? "null" : "\"" + location + "\"");
+    }
+
+    private static String validContactJson() {
+        return """
+                {
+                  "name":"Ada",
+                  "email":"ada@example.com",
+                  "subject":"Hello",
+                  "message":"A message"
                 }
                 """;
     }
