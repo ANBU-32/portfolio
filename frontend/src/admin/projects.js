@@ -1,18 +1,16 @@
 import {
     getProjects,
-    addProject,
-    updateProject,
     deleteProject
 } from "../api/api.js";
+import { getApiErrorMessage } from "../api/api.js";
 import { createProjectCard } from "./projectCard.js";
+import { bindProjectFormSubmission } from "./submissionHandlers.js";
 
 import "./admin.css";
 
 export async function ProjectsPage() {
 
     const app = document.querySelector("#app");
-
-    const projects = await getProjects();
 
     app.innerHTML = `
 
@@ -37,47 +35,47 @@ export async function ProjectsPage() {
         </header>
 
 
-        <div id="projectsGrid" class="admin-grid"></div>
+        <p id="projectStatus" class="management-status" role="status"
+           aria-live="polite"></p>
+        <div id="projectsGrid" class="admin-grid">
+            <p class="management-loading">Loading projects...</p>
+        </div>
 
 
 
-        <div id="projectModal" class="modal hidden">
+        <div id="projectModal"
+             class="modal hidden"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="modalTitle">
 
-            <div class="modal-content">
+            <form id="projectForm" class="modal-content">
 
                 <h2 id="modalTitle">
                     Add Project
                 </h2>
 
-                <input
-                    id="title"
-                    placeholder="Project Title"
-                >
+                <label for="title">Project title</label>
+                <input id="title" name="title" required maxlength="200">
 
-                <textarea
-                    id="description"
-                    placeholder="Description"
-                ></textarea>
+                <label for="description">Description</label>
+                <textarea id="description" name="description" required
+                          maxlength="5000"></textarea>
 
-                <input
-                    id="image"
-                    placeholder="Image URL"
-                >
+                <label for="category">Category</label>
+                <input id="category" name="category" maxlength="100">
 
-                <input
-                    id="githubUrl"
-                    placeholder="GitHub URL"
-                >
+                <label for="image">Image URL</label>
+                <input id="image" name="image" maxlength="2048">
 
-                <input
-                    id="liveUrl"
-                    placeholder="Live URL"
-                >
+                <label for="githubUrl">GitHub URL</label>
+                <input id="githubUrl" name="githubUrl" maxlength="2048">
 
-                <input
-                    id="technologies"
-                    placeholder="Technologies"
-                >
+                <label for="liveUrl">Live URL</label>
+                <input id="liveUrl" name="liveUrl" maxlength="2048">
+
+                <label for="technologies">Technologies</label>
+                <input id="technologies" name="technologies" maxlength="500">
 
                 <label>
 
@@ -92,23 +90,18 @@ export async function ProjectsPage() {
 
                 <div class="actions">
 
-                    <button
-                        id="saveProject"
-                        class="primary-btn"
-                    >
+                    <button id="saveProject" type="submit"
+                            class="primary-btn">
                         Save
                     </button>
 
-                    <button
-                        id="cancelProject"
-                        class="secondary-btn"
-                    >
+                    <button id="cancelProject" type="button"
+                            class="secondary-btn">
                         Cancel
                     </button>
-
                 </div>
 
-            </div>
+                </form>
 
         </div>
 
@@ -117,12 +110,34 @@ export async function ProjectsPage() {
     `;
 
     const projectsGrid = document.getElementById("projectsGrid");
+    const projectStatus = document.getElementById("projectStatus");
+    let projects = [];
 
-    projects.forEach(project => {
-        projectsGrid.appendChild(
-            createProjectCard(project, document)
-        );
-    });
+    const renderProjects = () => {
+        projectsGrid.replaceChildren();
+
+        if (projects.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "management-empty";
+            empty.textContent = "No projects added yet.";
+            projectsGrid.appendChild(empty);
+            return;
+        }
+
+        projects.forEach(project => {
+            projectsGrid.appendChild(
+                createProjectCard(project, document)
+            );
+        });
+    };
+
+    try {
+        projects = await getProjects();
+        renderProjects();
+    } catch (error) {
+        projectsGrid.textContent =
+            getApiErrorMessage(error, "Unable to load projects.");
+    }
 
     let editingId = null;
 
@@ -131,6 +146,7 @@ export async function ProjectsPage() {
     const title = document.getElementById("title");
 
     const description = document.getElementById("description");
+    const category = document.getElementById("category");
 
     const image = document.getElementById("image");
 
@@ -141,6 +157,19 @@ export async function ProjectsPage() {
     const technologies = document.getElementById("technologies");
 
     const featured = document.getElementById("featured");
+    const form = document.getElementById("projectForm");
+    const saveButton = document.getElementById("saveProject");
+    bindProjectFormSubmission({
+        form,
+        fields: { title, description, category, image, githubUrl, liveUrl, technologies, featured },
+        saveButton,
+        status: projectStatus,
+        getEditingId: () => editingId,
+        onSuccess: async () => {
+            closeModal();
+            await ProjectsPage();
+        }
+    });
         function openModal(project = null) {
 
         modal.classList.remove("hidden");
@@ -153,6 +182,7 @@ export async function ProjectsPage() {
 
             title.value = project.title || "";
             description.value = project.description || "";
+            category.value = project.category || "";
             image.value = project.image || "";
             githubUrl.value = project.githubUrl || "";
             liveUrl.value = project.liveUrl || "";
@@ -167,6 +197,7 @@ export async function ProjectsPage() {
 
             title.value = "";
             description.value = "";
+            category.value = "";
             image.value = "";
             githubUrl.value = "";
             liveUrl.value = "";
@@ -193,41 +224,6 @@ export async function ProjectsPage() {
     document
         .getElementById("cancelProject")
         .onclick = closeModal();
-
-
-    document
-        .getElementById("saveProject")
-        .onclick = async () => {
-
-            const project = {
-
-                title: title.value,
-                description: description.value,
-                image: image.value,
-                githubUrl: githubUrl.value,
-                liveUrl: liveUrl.value,
-                technologies: technologies.value,
-                featured: featured.checked
-
-            };
-
-
-            if (editingId) {
-
-                await updateProject(editingId, project);
-
-            } else {
-
-                await addProject(project);
-
-            }
-
-
-            closeModal();
-
-            ProjectsPage();
-
-        };
 
 
     document
@@ -259,9 +255,15 @@ export async function ProjectsPage() {
 
                 }
 
-                await deleteProject(button.dataset.id);
-
-                ProjectsPage();
+                try {
+                    await deleteProject(button.dataset.id);
+                    await ProjectsPage();
+                } catch (error) {
+                    projectStatus.textContent = getApiErrorMessage(
+                        error,
+                        "Unable to delete the project."
+                    );
+                }
 
             };
 
@@ -272,8 +274,14 @@ export async function ProjectsPage() {
         .getElementById("back")
         .onclick = () => {
 
-            window.location.hash = "#dashboard";
+            window.location.hash = "#admin-dashboard";
 
         };
+
+    modal.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !modal.classList.contains("hidden")) {
+            closeModal();
+        }
+    });
 
 }

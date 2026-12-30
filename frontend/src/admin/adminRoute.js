@@ -1,9 +1,10 @@
-const ADMIN_ROUTES = new Set([
-    "#dashboard",
-    "#projects",
-    "#skills",
-    "#experience",
-    "#messages"
+const PROTECTED_ADMIN_ROUTES = new Set([
+    "#admin-dashboard",
+    "#admin-projects",
+    "#admin-skills",
+    "#admin-experience",
+    "#admin-messages",
+    "#dashboard"
 ]);
 
 export function hasAdminToken(storage) {
@@ -12,12 +13,12 @@ export function hasAdminToken(storage) {
 }
 
 export function guardAdminRoute(route, storage, location) {
-    if (!ADMIN_ROUTES.has(route)) {
+    if (!PROTECTED_ADMIN_ROUTES.has(route)) {
         return true;
     }
 
     if (!hasAdminToken(storage)) {
-        location.hash = "#login";
+        location.hash = "#admin-login";
         return false;
     }
 

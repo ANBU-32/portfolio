@@ -1,9 +1,3 @@
-import { MessagesPage } from "./admin/messages.js";
-import { ExperiencePage } from "./admin/experience.js";
-import { SkillsPage } from "./admin/skills.js";
-import { ProjectsPage } from "./admin/projects.js";
-import { AdminLogin } from "./admin/login.js";
-import { AdminDashboard } from "./admin/dashboard.js";
 import "./styles/global.css";
 import "./styles/navbar.css";
 import "./styles/hero.css";
@@ -13,127 +7,186 @@ import "./styles/contact.css";
 import "./styles/footer.css";
 import "./styles/experience.css";
 import "./styles/services.css";
-
+import "./styles/skills.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
-import { Navbar } from "./components/Navbar/navbar";
+
+import { guardAdminRoute } from "./admin/adminRoute.js";
+import { Navbar, initNavbar } from "./components/Navbar/navbar";
 import { Hero } from "./components/Hero/hero";
 import { About } from "./components/About/about";
-
-import { initParticles } from "./scripts/particles";
-import { initAnimations } from "./scripts/animation";
-import { initLenis } from "./scripts/lenis";
-import "./styles/skills.css";
 import { Skills } from "./components/Skills/skills";
-import { initTiltCards } from "./scripts/utils";
 import { Projects } from "./components/Projects/projects";
 import { Contact, initContact } from "./data/contact";
-import { Footer } from "./data/footer";
-import { initFooter } from "./data/footer";
-import { Experience } from "./components/Experience/experience.js";
+import { Footer, initFooter } from "./data/footer";
+import { Experience } from "./components/Experience/Experience.js";
 import { Services } from "./components/Services/services.js";
-import { guardAdminRoute } from "./admin/adminRoute.js";
+import { createRouteHandler, classifyRoute } from "./routes.js";
+import { initTiltCards } from "./scripts/utils";
 
+const app = document.querySelector("#app");
+const adminPageLoaders = {
+    login: () => import("./admin/Login.js"),
+    dashboard: () => import("./admin/Dashboard.js"),
+    projects: () => import("./admin/projects.js"),
+    skills: () => import("./admin/skills.js"),
+    experience: () => import("./admin/experience.js"),
+    messages: () => import("./admin/messages.js")
+};
 
-document.querySelector("#app").innerHTML = `
-    ${Navbar()}
-    ${Hero()}
-    ${About()}
-    ${Skills()}
-    ${Services()}
-    ${Projects()}
-    ${Experience()}
-    ${Contact()}
-    ${Footer()}
-`;
+let pageVersion = 0;
+let animationCleanup;
+let lenisCleanup;
+let particlesCleanup;
+let tiltCleanup;
+let particleIdleHandle;
+let particleIdleKind;
 
-initParticles();
-initAnimations();
-initLenis();
-initTiltCards();
-initFooter();
-initContact();
-function handleAdminRoute(){
+function isPublicRoute() {
+    return classifyRoute(window.location.hash).kind === "public";
+}
 
-    const route = window.location.hash;
-
-    if (!guardAdminRoute(route, localStorage, window.location)) {
-        return true;
+function cancelParticleIdleLoad() {
+    if (particleIdleHandle === undefined) return;
+    if (particleIdleKind === "idle" && window.cancelIdleCallback) {
+        window.cancelIdleCallback(particleIdleHandle);
+    } else {
+        clearTimeout(particleIdleHandle);
     }
+    particleIdleHandle = undefined;
+}
 
+function stopPublicEffects() {
+    cancelParticleIdleLoad();
+    animationCleanup?.();
+    lenisCleanup?.();
+    particlesCleanup?.();
+    tiltCleanup?.();
+    animationCleanup = undefined;
+    lenisCleanup = undefined;
+    particlesCleanup = undefined;
+    tiltCleanup = undefined;
+}
 
-    if(route === "#login"){
+function startPublicEffects(version) {
+    const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-        AdminLogin();
+    tiltCleanup = initTiltCards();
 
-        return true;
+    if (prefersReducedMotion) return;
 
+    import("./scripts/animation.js").then(({ initAnimations }) => {
+        if (version !== pageVersion || !isPublicRoute()) return;
+        animationCleanup = initAnimations();
+    }).catch(() => {});
+
+    import("./scripts/lenis.js").then(({ initLenis }) => {
+        if (version !== pageVersion || !isPublicRoute()) return;
+        return initLenis().then(cleanup => {
+            if (version !== pageVersion || !isPublicRoute()) {
+                cleanup();
+                return;
+            }
+            lenisCleanup = cleanup;
+        });
+    }).catch(() => {});
+
+    const loadParticles = () => {
+        particleIdleHandle = undefined;
+        if (version !== pageVersion || !isPublicRoute()) return;
+        import("./scripts/particles.js").then(({ initParticles }) => {
+            if (version !== pageVersion || !isPublicRoute()) return;
+            return initParticles().then(cleanup => {
+                if (version !== pageVersion || !isPublicRoute()) {
+                    cleanup();
+                    return;
+                }
+                particlesCleanup = cleanup;
+            });
+        }).catch(() => {});
+    };
+
+    if (window.requestIdleCallback) {
+        particleIdleKind = "idle";
+        particleIdleHandle = window.requestIdleCallback(loadParticles, {
+            timeout: 2500
+        });
+    } else {
+        particleIdleKind = "timeout";
+        particleIdleHandle = window.setTimeout(loadParticles, 1200);
     }
+}
 
+function renderPublicPage() {
+    const version = ++pageVersion;
+    stopPublicEffects();
+    app.innerHTML = `
+        <a class="skip-link" href="#main-content">Skip to main content</a>
+        ${Navbar()}
+        <main id="main-content" tabindex="-1">
+        ${Hero()}
+        ${About()}
+        ${Skills()}
+        ${Services()}
+        ${Projects()}
+        ${Experience()}
+        ${Contact()}
+        </main>
+        ${Footer()}
+    `;
 
-    if(route === "#dashboard"){
+    initNavbar();
+    initFooter();
+    initContact();
+    startPublicEffects(version);
+}
 
-        const token = localStorage.getItem("token");
+async function renderAdmin(target) {
+    const version = ++pageVersion;
+    stopPublicEffects();
+    const requestedHash = window.location.hash;
+    const loadPage = adminPageLoaders[target];
+    if (!loadPage) return;
 
-
-        if(token){
-
-            AdminDashboard();
-
+    let pageModule;
+    try {
+        pageModule = await loadPage();
+    } catch {
+        if (version === pageVersion && window.location.hash === requestedHash) {
+            app.innerHTML = '<p role="status">Unable to load this admin page. Please try again.</p>';
         }
-        else{
-
-            window.location.hash = "#login";
-
-        }
-
-
-        return true;
-
+        return;
+    }
+    if (
+        version !== pageVersion ||
+        window.location.hash !== requestedHash ||
+        !guardAdminRoute(requestedHash, localStorage, window.location)
+    ) {
+        return;
     }
 
+    const pageName = {
+        login: "AdminLogin",
+        dashboard: "AdminDashboard",
+        projects: "ProjectsPage",
+        skills: "SkillsPage",
+        experience: "ExperiencePage",
+        messages: "MessagesPage"
+    }[target];
+    pageModule[pageName]();
+}
 
-    if(route === "#projects"){
-
-        ProjectsPage();
-
-        return true;
-
+const handleRoute = createRouteHandler({
+    location: window.location,
+    storage: localStorage,
+    guardAdminRoute,
+    renderPublicPage,
+    renderAdmin,
+    scrollPublicTarget: target => {
+        document.getElementById(target)?.scrollIntoView({ block: "start" });
     }
+});
 
-    if(route === "#skills"){
-
-    SkillsPage();
-
-    return true;
-
-}
-if(route === "#experience"){
-
-    ExperiencePage();
-
-    return true;
-
-}
-
-if(route === "#messages"){
-
-    MessagesPage();
-
-    return true;
-
-}
-
-
-    return false;
-
-}
-
-
-
-window.addEventListener(
-    "hashchange",
-    handleAdminRoute
-);
-
-
-handleAdminRoute();
+window.addEventListener("hashchange", handleRoute);
+handleRoute();

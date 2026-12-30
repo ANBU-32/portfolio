@@ -88,15 +88,15 @@ export function AdminDashboard() {
 
             localStorage.removeItem("token");
 
-            window.location.hash = "#login";
+            window.location.hash = "#admin-login";
 
         });
 
     const routes = {
-        projectsBtn: "#projects",
-        skillsBtn: "#skills",
-        experienceBtn: "#experience",
-        messagesBtn: "#messages"
+        projectsBtn: "#admin-projects",
+        skillsBtn: "#admin-skills",
+        experienceBtn: "#admin-experience",
+        messagesBtn: "#admin-messages"
     };
 
     Object.entries(routes).forEach(([buttonId, route]) => {

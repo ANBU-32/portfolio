@@ -1,14 +1,15 @@
-import mbbs from "../../assets/projects/mbbs.png";
-import library from "../../assets/projects/library.png";
-import dashboard from "../../assets/projects/dashboard.png";
-import portfolio from "../../assets/projects/portfolio.png";
+import mbbs from "../../assets/projects/optimized/mbbs.jpg";
+import library from "../../assets/projects/optimized/library.jpg";
+import dashboard from "../../assets/projects/optimized/dashboard.jpg";
+import portfolio from "../../assets/projects/optimized/portfolio.jpg";
+import { renderProjectLinks } from "./projectLinks.js";
 
 const projects = [
   {
     title: "MBBS Abroad Admission Portal",
     category: "Featured Project",
     description:
-      "Responsive admission portal for International University of Kyrgyzstan helping Indian students with MBBS admissions.",
+      "A responsive admission portal for the International University of Kyrgyzstan, built to present MBBS admission information to Indian students.",
     tech: ["HTML", "CSS", "JavaScript"],
     github: "https://github.com/ANBU-32/mbbs-iuk",
     live: "https://online-webpage.vercel.app/",
@@ -19,7 +20,7 @@ const projects = [
     title: "Smart Library Management",
     category: "CRUD Application",
     description:
-      "Library management system with CRUD operations, Local Storage, Search and Filter.",
+      "A browser-based library management app with create, read, update, and delete workflows, plus search and filtering backed by Local Storage.",
     tech: ["HTML", "CSS", "JavaScript"],
     github: "#",
     live: "#",
@@ -30,7 +31,7 @@ const projects = [
     title: "Admin Dashboard",
     category: "Dashboard UI",
     description:
-      "Responsive Admin Dashboard built using CSS Grid and Flexbox.",
+      "A responsive admin dashboard interface laid out with CSS Grid and Flexbox.",
     tech: ["HTML", "CSS", "Grid"],
     github: "#",
     live: "#",
@@ -41,7 +42,7 @@ const projects = [
     title: "Premium Portfolio",
     category: "Portfolio",
     description:
-      "Modern animated developer portfolio.",
+      "An animated developer portfolio built with JavaScript, GSAP, and Three.js.",
     tech: ["JavaScript", "GSAP", "Three.js"],
     github: "#",
     live: "#",
@@ -60,8 +61,11 @@ function projectCard(project) {
       <div class="project-image">
         <img
           src="${project.image}"
-          alt="${project.title}"
+          alt="Screenshot of ${project.title}"
           loading="lazy"
+          decoding="async"
+          width="1200"
+          height="800"
         />
       </div>
 
@@ -71,7 +75,7 @@ function projectCard(project) {
           ${project.category}
         </span>
 
-        <h2>${project.title}</h2>
+        <h3>${project.title}</h3>
 
         <p>${project.description}</p>
 
@@ -79,25 +83,7 @@ function projectCard(project) {
           ${techBadges(project.tech)}
         </div>
 
-        <div class="project-links">
-
-          <a
-            href="${project.github}"
-            target="_blank"
-            class="github-btn"
-          >
-            GitHub
-          </a>
-
-          <a
-            href="${project.live}"
-            target="_blank"
-            class="live-btn"
-          >
-            Live Demo
-          </a>
-
-        </div>
+        ${renderProjectLinks(project)}
 
       </div>
 
@@ -121,8 +107,7 @@ Selected Projects
 </h2>
 
 <p>
-A collection of projects showcasing responsive design,
-modern frontend development and real-world applications.
+Selected work in responsive interfaces, browser-based tools, and web applications.
 </p>
 
 </div>

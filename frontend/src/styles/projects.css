@@ -21,7 +21,7 @@
     text-transform: uppercase;
 }
 
-.section-header h1 {
+.section-header h2 {
     font-size: 4rem;
     font-family: "Sora", sans-serif;
     margin: 20px 0;
@@ -146,7 +146,7 @@
     margin-bottom: 18px;
 }
 
-.project-content h2 {
+.project-content h3 {
     font-family: "Sora", sans-serif;
     font-size: 2.2rem;
     margin-bottom: 20px;
@@ -240,11 +240,11 @@
         padding: 35px;
     }
 
-    .section-header h1 {
+    .section-header h2 {
         font-size: 3rem;
     }
 
-    .project-content h2 {
+    .project-content h3 {
         font-size: 2rem;
     }
 }
@@ -263,7 +263,7 @@
         margin-bottom: 50px;
     }
 
-    .section-header h1 {
+    .section-header h2 {
         font-size: 2.4rem;
     }
 
@@ -279,7 +279,7 @@
         padding: 25px;
     }
 
-    .project-content h2 {
+    .project-content h3 {
         font-size: 1.7rem;
     }
 
@@ -316,7 +316,7 @@
         font-size: .8rem;
     }
 
-    .section-header h1 {
+    .section-header h2 {
         font-size: 2rem;
     }
 
@@ -328,7 +328,7 @@
         padding: 20px;
     }
 
-    .project-content h2 {
+    .project-content h3 {
         font-size: 1.4rem;
     }
 

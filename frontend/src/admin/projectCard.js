@@ -47,6 +47,8 @@ export function createProjectCard(project, documentRef) {
     card.className = "admin-card";
 
     const image = documentRef.createElement("img");
+    image.loading = "lazy";
+    image.decoding = "async";
     const safeImage = safeImageUrl(project.image);
 
     if (safeImage) {

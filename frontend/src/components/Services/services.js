@@ -12,13 +12,12 @@ return `
 
 <span>SERVICES</span>
 
-<h1>
+<h2>
 What I Build
-</h1>
+</h2>
 
 <p>
-Professional development services focused on
-modern, scalable and high-quality solutions.
+I work across the interface, application logic, and data layers of web applications.
 </p>
 
 </div>
@@ -33,16 +32,16 @@ ${services.map(service=>`
 <div class="service-card">
 
 
-<div class="service-icon">
+<div class="service-icon" aria-hidden="true">
 
 <i class="${service.icon}"></i>
 
 </div>
 
 
-<h2>
+<h3>
 ${service.title}
-</h2>
+</h3>
 
 
 <p>

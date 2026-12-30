@@ -98,6 +98,8 @@ test("project fields are rendered as harmless text", () => {
     assert.equal(card.children[1].textContent, payload);
     assert.equal(card.children[3].textContent, payload);
     assert.equal(card.children[0].src, undefined);
+    assert.equal(card.children[0].loading, "lazy");
+    assert.equal(card.children[0].decoding, "async");
     assert.equal(card.children[2].children[0].tagName, "strong");
     assert.equal(card.children[2].children[0].textContent, "Project");
 });

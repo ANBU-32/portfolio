@@ -30,8 +30,8 @@ export function Footer() {
             <p>Full Stack Developer</p>
 
             <span>
-                Building modern, scalable, and user-friendly web applications
-                with Java, Spring Boot, React, MySQL, and modern web technologies.
+                I build web applications with Java, Spring Boot, JavaScript,
+                React, Node.js, and PostgreSQL.
             </span>
 
         </div>
@@ -42,11 +42,13 @@ export function Footer() {
 
             <ul>
 
-                <li><a href="#hero">Home</a></li>
+                <li><a href="#home">Home</a></li>
 
                 <li><a href="#about">About</a></li>
 
                 <li><a href="#skills">Skills</a></li>
+
+                <li><a href="#services">Services</a></li>
 
                 <li><a href="#experience">Experience</a></li>
 
@@ -67,6 +69,7 @@ export function Footer() {
                 <a
                     href="https://github.com/ANBU-32"
                     target="_blank"
+                    rel="noopener noreferrer"
                     aria-label="GitHub">
 
                     <i class="fa-brands fa-github"></i>
@@ -98,7 +101,7 @@ export function Footer() {
     <div class="footer-bottom">
 
         <p>
-            © 2026 Anbuselvan V. All Rights Reserved.
+            &copy; 2026 Anbuselvan V. All rights reserved.
         </p>
 
         <button

@@ -75,6 +75,12 @@ body{
 
 }
 
+.login-box label{
+    display:block;
+    margin-bottom:8px;
+    color:#cbd5e1;
+}
+
 .login-box input::placeholder{
 
     color:#94a3b8;
@@ -117,6 +123,23 @@ body{
 
     text-align:center;
 
+}
+
+.management-status,
+.management-loading{
+    margin-bottom:18px;
+    color:#94a3b8;
+}
+
+.modal-content label{
+    display:block;
+    margin:0 0 8px;
+    color:#cbd5e1;
+}
+
+.modal-content input,
+.modal-content textarea{
+    margin-bottom:18px;
 }
 
 /* =========================

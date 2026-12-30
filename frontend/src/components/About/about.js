@@ -12,7 +12,7 @@ export function About() {
                     AV
                 </div>
 
-                <h2>Anbuselvan V</h2>
+                <p class="profile-name">Anbuselvan V</p>
 
                 <p>B.E. Computer Science & Engineering</p>
 
@@ -22,18 +22,17 @@ export function About() {
 
         <div class="about-right">
 
-            <h4>ABOUT ME</h4>
+            <span class="about-eyebrow">ABOUT ME</span>
 
             <h2>
-                Passionate Full Stack Developer
+                From Interface to API
             </h2>
 
             <p>
 
-                I'm a Full Stack Developer passionate about building fast,
-                scalable and user-friendly web applications. I enjoy creating
-                clean interfaces and robust backend systems using modern
-                technologies.
+                I build user-friendly web applications, combining responsive
+                interfaces with backend APIs. My work includes JavaScript,
+                React, Java, and Spring Boot.
 
             </p>
 
@@ -47,11 +46,6 @@ export function About() {
                 <div class="stat">
                     <h3>6+</h3>
                     <span>Technologies</span>
-                </div>
-
-                <div class="stat">
-                    <h3>100%</h3>
-                    <span>Dedication</span>
                 </div>
 
             </div>

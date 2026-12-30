@@ -6,7 +6,7 @@ export const services = [
         title: "Full Stack Development",
 
         description:
-        "Building scalable web applications with modern frontend and backend technologies."
+        "I build web applications that bring together frontend interfaces and backend functionality."
     },
 
 
@@ -16,7 +16,7 @@ export const services = [
         title: "Frontend Development",
 
         description:
-        "Creating responsive and interactive user interfaces with clean and maintainable code."
+        "I create responsive, interactive interfaces with clear and maintainable code."
     },
 
 
@@ -26,7 +26,7 @@ export const services = [
         title: "Backend Development",
 
         description:
-        "Developing REST APIs, database systems and secure backend solutions."
+        "I develop REST APIs and backend functionality that works with application data."
     },
 
 
@@ -36,7 +36,7 @@ export const services = [
         title: "Database Design",
 
         description:
-        "Designing efficient database structures and optimizing data management."
+        "I structure application data and organize database access."
     },
 
 
@@ -46,7 +46,7 @@ export const services = [
         title: "Responsive Design",
 
         description:
-        "Building websites that work smoothly across desktop, tablet and mobile devices."
+        "I adapt website layouts and interactions for desktop, tablet, and mobile screens."
     },
 
 
@@ -56,7 +56,7 @@ export const services = [
         title: "Performance Optimization",
 
         description:
-        "Improving speed, accessibility and overall application performance."
+        "I review application performance and accessibility, then address identified issues."
     }
 
 ];

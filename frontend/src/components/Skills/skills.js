@@ -6,7 +6,7 @@ function skillCard(name, percent, color, icon) {
 
             <div class="skill-icon">
 
-                <img src="${icon}" alt="${name}">
+                <img src="${icon}" alt="${name}" loading="lazy" decoding="async">
 
             </div>
 
@@ -34,7 +34,7 @@ return `
 
 <p>
 
-Building modern web applications using today's most powerful frontend technologies.
+I work across frontend interfaces, backend APIs, and databases to build complete web applications.
 
 </p>
 
@@ -75,6 +75,27 @@ ${skillCard(
 90,
 "#ffffff",
 "https://cdn.simpleicons.org/github/ffffff"
+)}
+
+${skillCard(
+"Node.js",
+80,
+"#339933",
+"https://cdn.simpleicons.org/nodedotjs/339933"
+)}
+
+${skillCard(
+"Express.js",
+75,
+"#ffffff",
+"https://cdn.simpleicons.org/express/ffffff"
+)}
+
+${skillCard(
+"MongoDB",
+70,
+"#47A248",
+"https://cdn.simpleicons.org/mongodb/47A248"
 )}
 
 </div>

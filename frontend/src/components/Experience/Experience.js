@@ -10,14 +10,13 @@ export function Experience() {
 
             <span>EXPERIENCE</span>
 
-            <h1>
+            <h2>
                 My Professional Journey
-            </h1>
+            </h2>
 
             <p>
-                My experience in developing modern
-                full stack applications and solving
-                real-world problems.
+                I build web interfaces and backend APIs with JavaScript, Java,
+                and Spring Boot.
             </p>
 
         </div>
@@ -31,7 +30,7 @@ export function Experience() {
 
                     <div class="experience-top">
 
-                        <h2>${exp.role}</h2>
+                        <h3>${exp.role}</h3>
 
                         <span>
                             ${exp.duration}
@@ -40,9 +39,7 @@ export function Experience() {
                     </div>
 
 
-                    <h3>
-                        ${exp.company}
-                    </h3>
+                    ${exp.company ? `<h4>${exp.company}</h4>` : ""}
 
 
                     <p class="location">

@@ -1,14 +1,13 @@
 import {
     getExperience,
-    addExperience,
-    updateExperience,
     deleteExperience
 } from "../api/api.js";
+import { getApiErrorMessage } from "../api/api.js";
+import { bindExperienceFormSubmission } from "./submissionHandlers.js";
 import "./admin.css";
 
 export async function ExperiencePage() {
     const app = document.querySelector("#app");
-    const experiences = await getExperience();
 
     app.innerHTML = `
         <div class="dashboard management-page">
@@ -35,35 +34,56 @@ export async function ExperiencePage() {
             <div class="management-summary">
                 <span id="experienceCount">0 entries</span>
             </div>
-            <div class="experience-timeline" id="experienceGrid"></div>
+            <p id="experienceStatus" class="management-status" role="status"
+               aria-live="polite"></p>
+            <div class="experience-timeline" id="experienceGrid">
+                <p class="management-loading">Loading experience...</p>
+            </div>
 
-            <div id="experienceModal" class="modal hidden">
+            <div id="experienceModal"
+                 class="modal hidden"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="experienceModalTitle">
                 <form id="experienceForm" class="modal-content">
                     <h2 id="experienceModalTitle">Add Experience</h2>
-                    <input id="experienceRole" name="role" placeholder="Role" required>
+                    <label for="experienceRole">Role</label>
+                    <input id="experienceRole" name="role" required
+                           maxlength="200">
+                    <label for="experienceCompany">Company</label>
                     <input id="experienceCompany"
                            name="company"
                            placeholder="Company"
+                           maxlength="200"
                            required>
+                    <label for="experienceDuration">Duration</label>
                     <input id="experienceDuration"
                            name="duration"
                            placeholder="Duration"
+                           maxlength="100"
                            required>
+                    <label for="experienceLocation">Location</label>
                     <input id="experienceLocation"
                            name="location"
                            placeholder="Location"
+                           maxlength="200"
                            required>
+                    <label for="experienceDescription">Description</label>
                     <textarea id="experienceDescription"
                               name="description"
                               rows="5"
                               placeholder="Description"
+                              maxlength="5000"
                               required></textarea>
+                    <label for="experienceTechnologies">Technologies</label>
                     <input id="experienceTechnologies"
                            name="technologies"
                            placeholder="Technologies (comma separated)"
+                           maxlength="500"
                            required>
                     <div class="actions">
-                        <button type="submit" class="primary-btn">Save</button>
+                        <button id="saveExperience" type="submit"
+                                class="primary-btn">Save</button>
                         <button id="cancelExperience"
                                 type="button"
                                 class="secondary-btn">
@@ -77,18 +97,24 @@ export async function ExperiencePage() {
 
     const grid = app.querySelector("#experienceGrid");
     const count = app.querySelector("#experienceCount");
-    count.textContent =
-        `${experiences.length} ${experiences.length === 1 ? "entry" : "entries"}`;
+    const status = app.querySelector("#experienceStatus");
+    let experiences = [];
 
-    if (experiences.length === 0) {
-        grid.appendChild(createEmptyState(
-            "fa-solid fa-briefcase",
-            "No experience added yet",
-            "Add your first role to build your professional timeline."
-        ));
-    }
+    const renderExperiences = () => {
+        grid.replaceChildren();
+        count.textContent =
+            `${experiences.length} ${experiences.length === 1 ? "entry" : "entries"}`;
 
-    experiences.forEach(experience => {
+        if (experiences.length === 0) {
+            grid.appendChild(createEmptyState(
+                "fa-solid fa-briefcase",
+                "No experience added yet",
+                "Add your first role to build your professional timeline."
+            ));
+            return;
+        }
+
+        experiences.forEach(experience => {
         const card = document.createElement("article");
         card.className = "experience-management-card";
 
@@ -138,10 +164,17 @@ export async function ExperiencePage() {
 
         const actions = document.createElement("div");
         actions.className = "card-actions";
-        actions.innerHTML = `
-            <button class="edit-btn" type="button" data-id="${experience.id}">Edit</button>
-            <button class="delete-btn" type="button" data-id="${experience.id}">Delete</button>
-        `;
+        const edit = document.createElement("button");
+        edit.className = "edit-btn";
+        edit.type = "button";
+        edit.dataset.id = experience.id || "";
+        edit.textContent = "Edit";
+        const remove = document.createElement("button");
+        remove.className = "delete-btn";
+        remove.type = "button";
+        remove.dataset.id = experience.id || "";
+        remove.textContent = "Delete";
+        actions.append(edit, remove);
 
         content.append(
             header,
@@ -153,10 +186,19 @@ export async function ExperiencePage() {
         );
         card.append(marker, content);
         grid.appendChild(card);
-    });
+        });
+    };
+
+    try {
+        experiences = await getExperience();
+        renderExperiences();
+    } catch (error) {
+        grid.textContent =
+            getApiErrorMessage(error, "Unable to load experience.");
+    }
 
     app.querySelector("#back").onclick = () => {
-        window.location.hash = "#dashboard";
+        window.location.hash = "#admin-dashboard";
     };
 
     const modal = app.querySelector("#experienceModal");
@@ -168,6 +210,7 @@ export async function ExperiencePage() {
     const locationInput = app.querySelector("#experienceLocation");
     const descriptionInput = app.querySelector("#experienceDescription");
     const technologiesInput = app.querySelector("#experienceTechnologies");
+    const saveButton = app.querySelector("#saveExperience");
     let editingId = null;
 
     const openModal = (experience = null) => {
@@ -188,29 +231,20 @@ export async function ExperiencePage() {
         modal.classList.add("hidden");
     };
 
-    form.addEventListener("submit", async event => {
-        event.preventDefault();
-
-        const experience = {
-            role: roleInput.value.trim(),
-            company: companyInput.value.trim(),
-            duration: durationInput.value.trim(),
-            location: locationInput.value.trim(),
-            description: descriptionInput.value.trim(),
-            technologies: technologiesInput.value.trim()
-        };
-
-        try {
-            if (editingId) {
-                await updateExperience(editingId, experience);
-            } else {
-                await addExperience(experience);
-            }
-            await ExperiencePage();
-        } catch (error) {
-            console.error("Unable to save experience:", error);
-            alert("Unable to save the experience. Please try again.");
-        }
+    bindExperienceFormSubmission({
+        form,
+        fields: {
+            role: roleInput,
+            company: companyInput,
+            duration: durationInput,
+            location: locationInput,
+            description: descriptionInput,
+            technologies: technologiesInput
+        },
+        saveButton,
+        status,
+        getEditingId: () => editingId,
+        onSuccess: () => ExperiencePage()
     });
 
     app.querySelectorAll(".edit-btn").forEach(button => {
@@ -232,8 +266,10 @@ export async function ExperiencePage() {
                 await deleteExperience(button.dataset.id);
                 await ExperiencePage();
             } catch (error) {
-                console.error("Unable to delete experience:", error);
-                alert("Unable to delete the experience. Please try again.");
+                status.textContent = getApiErrorMessage(
+                    error,
+                    "Unable to delete the experience."
+                );
             }
         };
     });

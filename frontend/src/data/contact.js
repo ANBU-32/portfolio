@@ -1,4 +1,5 @@
-import { sendMessage } from "../api/api.js";
+import { getApiErrorMessage, sendMessage } from "../api/api.js";
+import { createSubmissionGuard } from "../utils/submission.js";
 
 const contactItems = [
     {
@@ -50,11 +51,11 @@ export function Contact() {
         <section class="contact" id="contact">
             <div class="section-header">
                 <span>GET IN TOUCH</span>
-                <h1>Let's Build Something Amazing</h1>
+                <h2>Let’s Discuss Your Project</h2>
                 <p>
-                    I'm always open to discussing new opportunities,
-                    freelance projects, internships, or full-time roles.
-                    Feel free to reach out anytime.
+                    I’m open to discussing new opportunities, freelance
+                    projects, internships, or full-time roles. You can reach me
+                    through the contact details or form below.
                 </p>
             </div>
 
@@ -83,6 +84,7 @@ export function Contact() {
                                    name="name"
                                    type="text"
                                    autocomplete="name"
+                                   maxlength="100"
                                    required
                                    placeholder=" ">
                             <label for="contactName">Your Name</label>
@@ -93,6 +95,7 @@ export function Contact() {
                                    name="email"
                                    type="email"
                                    autocomplete="email"
+                                   maxlength="254"
                                    required
                                    placeholder=" ">
                             <label for="contactEmail">Email Address</label>
@@ -102,6 +105,7 @@ export function Contact() {
                             <input id="contactSubject"
                                    name="subject"
                                    type="text"
+                                   maxlength="200"
                                    required
                                    placeholder=" ">
                             <label for="contactSubject">Subject</label>
@@ -111,6 +115,7 @@ export function Contact() {
                             <textarea id="contactMessage"
                                       name="message"
                                       rows="7"
+                                      maxlength="5000"
                                       required
                                       placeholder=" "></textarea>
                             <label for="contactMessage">Your Message</label>
@@ -142,31 +147,86 @@ export function initContact() {
     const status = document.getElementById("contactStatus");
     const button = form.querySelector(".send-btn");
     const buttonText = button.querySelector("span");
+    bindContactFormSubmission({ form, status, button, buttonText });
+}
+
+export function bindContactFormSubmission({
+    form,
+    status,
+    button,
+    buttonText,
+    sendMessageFn = sendMessage,
+    formDataFactory = target => new FormData(target)
+}) {
+    const submissionGuard = createSubmissionGuard();
 
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const data = Object.fromEntries(new FormData(form));
-        const originalText = buttonText.textContent;
-
-        button.disabled = true;
-        buttonText.textContent = "Sending...";
-        status.textContent = "";
-        status.className = "contact-status";
-
-        try {
-            await sendMessage(data);
-            form.reset();
-            status.textContent = "Your message has been sent successfully.";
-            status.classList.add("contact-status--success");
-        } catch (error) {
-            status.textContent =
-                "Unable to send your message. Please try again.";
-            status.classList.add("contact-status--error");
-            console.error("Contact form submission failed:", error);
-        } finally {
-            button.disabled = false;
-            buttonText.textContent = originalText;
+        if (!form.reportValidity()) {
+            return;
         }
+
+        const data = Object.fromEntries(formDataFactory(form));
+        const name = normalizeContactName(data.name);
+        if (!name) {
+            status.textContent = "Please enter a valid name using letters and reasonable name characters.";
+            status.className = "contact-status";
+            status.classList.add("contact-status--error");
+            return;
+        }
+        data.name = name;
+
+        await submissionGuard(async () => {
+            await submitContactForm({
+                data,
+                form,
+                status,
+                button,
+                buttonText,
+                sendMessageFn
+            });
+        });
     });
+}
+
+export function normalizeContactName(value) {
+    if (typeof value !== "string") return null;
+    const name = value.trim();
+    if (!name || !/[\p{L}]/u.test(name) || !/^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(name)) {
+        return null;
+    }
+    return name;
+}
+
+export async function submitContactForm({
+    data,
+    form,
+    status,
+    button,
+    buttonText,
+    sendMessageFn = sendMessage
+}) {
+    const originalText = buttonText.textContent;
+
+    button.disabled = true;
+    buttonText.textContent = "Sending...";
+    status.textContent = "";
+    status.className = "contact-status";
+
+    try {
+        await sendMessageFn(data);
+        form.reset();
+        status.textContent = "Your message has been sent successfully.";
+        status.classList.add("contact-status--success");
+    } catch (error) {
+        status.textContent = getApiErrorMessage(
+            error,
+            "Unable to send your message."
+        );
+        status.classList.add("contact-status--error");
+    } finally {
+        button.disabled = false;
+        buttonText.textContent = originalText;
+    }
 }

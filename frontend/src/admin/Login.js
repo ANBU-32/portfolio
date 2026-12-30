@@ -1,4 +1,4 @@
-import API_BASE_URL from "../api/api.js";
+import API_BASE_URL, { getApiErrorMessage } from "../api/api.js";
 import "./admin.css";
 
 export function AdminLogin() {
@@ -13,6 +13,7 @@ export function AdminLogin() {
 
                 <form id="loginForm">
 
+                    <label for="username">Username</label>
                     <input
                         type="text"
                         id="username"
@@ -21,6 +22,7 @@ export function AdminLogin() {
                         required
                     >
 
+                    <label for="password">Password</label>
                     <input
                         type="password"
                         id="password"
@@ -33,7 +35,7 @@ export function AdminLogin() {
                         Login
                     </button>
 
-                    <p id="error"></p>
+                    <p id="error" role="alert" aria-live="polite"></p>
 
                 </form>
 
@@ -48,6 +50,10 @@ export function AdminLogin() {
     form.addEventListener("submit", async (e) => {
 
         e.preventDefault();
+
+        if (!form.reportValidity()) {
+            return;
+        }
 
         error.textContent = "";
 
@@ -74,12 +80,17 @@ export function AdminLogin() {
 
             });
 
-            const data = await response.json();
+            const contentType = response.headers.get("content-type");
+            const data = contentType?.includes("application/json")
+                ? await response.json()
+                : {};
 
             if (!response.ok) {
 
-                error.textContent =
-                    data.message || "Invalid username or password";
+                error.textContent = getApiErrorMessage(
+                    { status: response.status, message: data.message },
+                    "Invalid username or password"
+                );
 
                 loginBtn.disabled = false;
                 loginBtn.textContent = "Login";
@@ -99,14 +110,14 @@ export function AdminLogin() {
 
             localStorage.setItem("token", data.token);
 
-            window.location.hash = "#dashboard";
+            window.location.hash = "#admin-dashboard";
 
         } catch (err) {
 
-            console.error(err);
-
-            error.textContent =
-                "Cannot connect to backend server.";
+            error.textContent = getApiErrorMessage(
+                err,
+                "Cannot connect to backend server."
+            );
 
             loginBtn.disabled = false;
             loginBtn.textContent = "Login";

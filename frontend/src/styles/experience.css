@@ -56,7 +56,7 @@
 }
 
 
-.experience-top h2 {
+.experience-top h3 {
 
     font-size: 22px;
 
@@ -72,7 +72,7 @@
 }
 
 
-.experience-card h3 {
+.experience-card h4 {
 
     margin-top: 15px;
 
@@ -118,4 +118,23 @@
 
     font-size: 13px;
 
+}
+
+@media(max-width:360px) {
+    .experience-section {
+        padding: 70px 16px;
+    }
+
+    .experience-container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .experience-card {
+        padding: 22px;
+    }
+
+    .experience-top {
+        flex-direction: column;
+        align-items: flex-start;
+    }
 }

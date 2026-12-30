@@ -1,14 +1,14 @@
 import {
     getSkills,
-    addSkill,
-    updateSkill,
     deleteSkill
 } from "../api/api.js";
+import { getApiErrorMessage } from "../api/api.js";
+import { safeImageUrl } from "../utils/url.js";
+import { bindSkillFormSubmission } from "./submissionHandlers.js";
 import "./admin.css";
 
 export async function SkillsPage() {
     const app = document.querySelector("#app");
-    const skills = await getSkills();
 
     app.innerHTML = `
         <div class="dashboard management-page">
@@ -35,14 +35,27 @@ export async function SkillsPage() {
             <div class="management-summary">
                 <span id="skillCount">0 skills</span>
             </div>
-            <div class="management-grid" id="skillGrid"></div>
+            <p id="skillStatus" class="management-status" role="status"
+               aria-live="polite"></p>
+            <div class="management-grid" id="skillGrid">
+                <p class="management-loading">Loading skills...</p>
+            </div>
 
-            <div id="skillModal" class="modal hidden">
+            <div id="skillModal"
+                 class="modal hidden"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="skillModalTitle">
                 <form id="skillForm" class="modal-content">
                     <h2 id="skillModalTitle">Add Skill</h2>
-                    <input id="skillName" name="name" placeholder="Skill name" required>
-                    <input id="skillCategory" name="category" placeholder="Category" required>
-                    <input id="skillLevel" name="level" placeholder="Level" required>
+                    <label for="skillName">Skill name</label>
+                    <input id="skillName" name="name" required maxlength="100">
+                    <label for="skillCategory">Category</label>
+                    <input id="skillCategory" name="category" required
+                           maxlength="100">
+                    <label for="skillLevel">Level</label>
+                    <input id="skillLevel" name="level" required maxlength="100">
+                    <label for="skillProficiency">Proficiency (0-100)</label>
                     <input id="skillProficiency"
                            name="proficiency"
                            type="number"
@@ -50,9 +63,12 @@ export async function SkillsPage() {
                            max="100"
                            placeholder="Proficiency (0-100)"
                            required>
-                    <input id="skillIcon" name="icon" placeholder="Icon URL">
+                    <label for="skillIcon">Icon URL</label>
+                    <input id="skillIcon" name="icon" placeholder="Icon URL"
+                           maxlength="2048">
                     <div class="actions">
-                        <button type="submit" class="primary-btn">Save</button>
+                        <button id="saveSkill" type="submit"
+                                class="primary-btn">Save</button>
                         <button id="cancelSkill" type="button" class="secondary-btn">
                             Cancel
                         </button>
@@ -64,18 +80,24 @@ export async function SkillsPage() {
 
     const grid = app.querySelector("#skillGrid");
     const count = app.querySelector("#skillCount");
-    count.textContent =
-        `${skills.length} ${skills.length === 1 ? "skill" : "skills"}`;
+    const status = app.querySelector("#skillStatus");
+    let skills = [];
 
-    if (skills.length === 0) {
-        grid.appendChild(createEmptyState(
-            "fa-solid fa-code",
-            "No skills added yet",
-            "Add your first technology to build your skills section."
-        ));
-    }
+    const renderSkills = () => {
+        grid.replaceChildren();
+        count.textContent =
+            `${skills.length} ${skills.length === 1 ? "skill" : "skills"}`;
 
-    skills.forEach(skill => {
+        if (skills.length === 0) {
+            grid.appendChild(createEmptyState(
+                "fa-solid fa-code",
+                "No skills added yet",
+                "Add your first technology to build your skills section."
+            ));
+            return;
+        }
+
+        skills.forEach(skill => {
         const card = document.createElement("article");
         card.className = "skill-management-card";
 
@@ -85,10 +107,13 @@ export async function SkillsPage() {
         const iconWrap = document.createElement("div");
         iconWrap.className = "skill-card-icon";
 
-        if (skill.icon) {
+        const safeIcon = safeImageUrl(skill.icon);
+        if (safeIcon) {
             const icon = document.createElement("img");
-            icon.src = skill.icon;
+            icon.src = safeIcon;
             icon.alt = "";
+            icon.loading = "lazy";
+            icon.decoding = "async";
             iconWrap.appendChild(icon);
         } else {
             iconWrap.innerHTML =
@@ -125,17 +150,33 @@ export async function SkillsPage() {
 
         const actions = document.createElement("div");
         actions.className = "card-actions";
-        actions.innerHTML = `
-            <button class="edit-btn" type="button" data-id="${skill.id}">Edit</button>
-            <button class="delete-btn" type="button" data-id="${skill.id}">Delete</button>
-        `;
+        const edit = document.createElement("button");
+        edit.className = "edit-btn";
+        edit.type = "button";
+        edit.dataset.id = skill.id || "";
+        edit.textContent = "Edit";
+        const remove = document.createElement("button");
+        remove.className = "delete-btn";
+        remove.type = "button";
+        remove.dataset.id = skill.id || "";
+        remove.textContent = "Delete";
+        actions.append(edit, remove);
 
         card.append(top, meta, progress, actions);
         grid.appendChild(card);
-    });
+        });
+    };
+
+    try {
+        skills = await getSkills();
+        renderSkills();
+    } catch (error) {
+        grid.textContent =
+            getApiErrorMessage(error, "Unable to load skills.");
+    }
 
     app.querySelector("#back").onclick = () => {
-        window.location.hash = "#dashboard";
+        window.location.hash = "#admin-dashboard";
     };
 
     const modal = app.querySelector("#skillModal");
@@ -146,6 +187,7 @@ export async function SkillsPage() {
     const levelInput = app.querySelector("#skillLevel");
     const proficiencyInput = app.querySelector("#skillProficiency");
     const iconInput = app.querySelector("#skillIcon");
+    const saveButton = app.querySelector("#saveSkill");
     let editingId = null;
 
     const openModal = (skill = null) => {
@@ -165,28 +207,19 @@ export async function SkillsPage() {
         modal.classList.add("hidden");
     };
 
-    form.addEventListener("submit", async event => {
-        event.preventDefault();
-
-        const skill = {
-            name: nameInput.value.trim(),
-            category: categoryInput.value.trim(),
-            level: levelInput.value.trim(),
-            proficiency: Number(proficiencyInput.value),
-            icon: iconInput.value.trim()
-        };
-
-        try {
-            if (editingId) {
-                await updateSkill(editingId, skill);
-            } else {
-                await addSkill(skill);
-            }
-            await SkillsPage();
-        } catch (error) {
-            console.error("Unable to save skill:", error);
-            alert("Unable to save the skill. Please try again.");
-        }
+    bindSkillFormSubmission({
+        form,
+        fields: {
+            name: nameInput,
+            category: categoryInput,
+            level: levelInput,
+            proficiency: proficiencyInput,
+            icon: iconInput
+        },
+        saveButton,
+        status,
+        getEditingId: () => editingId,
+        onSuccess: () => SkillsPage()
     });
 
     app.querySelectorAll(".edit-btn").forEach(button => {
@@ -206,8 +239,10 @@ export async function SkillsPage() {
                 await deleteSkill(button.dataset.id);
                 await SkillsPage();
             } catch (error) {
-                console.error("Unable to delete skill:", error);
-                alert("Unable to delete the skill. Please try again.");
+                status.textContent = getApiErrorMessage(
+                    error,
+                    "Unable to delete the skill."
+                );
             }
         };
     });

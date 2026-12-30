@@ -1,4 +1,39 @@
-const API_BASE_URL = "http://localhost:8080/api";
+import { resolveApiBaseUrl } from "./apiBaseUrl.js";
+
+const environment = import.meta.env ?? {};
+const API_BASE_URL = resolveApiBaseUrl({
+    MODE: environment.MODE,
+    PROD: environment.PROD,
+    VITE_API_BASE_URL: environment.VITE_API_BASE_URL
+});
+
+export function getApiErrorMessage(error, fallback) {
+    if (error?.status === 400) {
+        return error.message || "Please check the submitted fields.";
+    }
+
+    if (error?.status === 401) {
+        return "Your session has expired. Please log in again.";
+    }
+
+    if (error?.status === 403) {
+        return "You do not have permission to perform this action.";
+    }
+
+    if (error?.status === 404) {
+        return "The requested resource was not found.";
+    }
+
+    if (error?.status === 429) {
+        return "Too many requests. Please wait and try again.";
+    }
+
+    if (error?.status >= 500) {
+        return "The server is unavailable. Please try again.";
+    }
+
+    return error?.message || fallback;
+}
 
 
 const apiRequest = async (url, options = {}) => {

@@ -7,12 +7,24 @@ return `
     <nav class="nav-container">
 
 
-        <div class="logo">
+        <a class="logo" href="#home" aria-label="Anbuselvan V home">
             AV
-        </div>
+        </a>
+
+        <button
+            class="nav-toggle"
+            id="navToggle"
+            type="button"
+            aria-label="Toggle navigation"
+            aria-controls="navLinks"
+            aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
 
 
-        <ul class="nav-links">
+        <ul class="nav-links" id="navLinks">
 
             <li>
                 <a href="#home">Home</a>
@@ -24,6 +36,10 @@ return `
 
             <li>
                 <a href="#skills">Skills</a>
+            </li>
+
+            <li>
+                <a href="#services">Services</a>
             </li>
 
             <li>
@@ -56,4 +72,43 @@ return `
 
 `;
 
+}
+
+let navbarController;
+
+export function initNavbar() {
+    const toggle = document.getElementById("navToggle");
+    const links = document.getElementById("navLinks");
+
+    if (!toggle || !links) {
+        return;
+    }
+
+    navbarController?.abort();
+    const controller = new AbortController();
+    navbarController = controller;
+
+    const closeMenu = () => {
+        toggle.setAttribute("aria-expanded", "false");
+        links.classList.remove("nav-links--open");
+    };
+
+    toggle.addEventListener("click", () => {
+        const isOpen = toggle.getAttribute("aria-expanded") === "true";
+        toggle.setAttribute("aria-expanded", String(!isOpen));
+        links.classList.toggle("nav-links--open", !isOpen);
+    }, { signal: controller.signal });
+
+    links.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", closeMenu, {
+            signal: controller.signal
+        });
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeMenu();
+            toggle.focus();
+        }
+    }, { signal: controller.signal });
 }

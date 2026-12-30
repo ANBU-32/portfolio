@@ -1,6 +1,6 @@
 export function Hero() {
   return `
-    <section class="hero">
+    <section class="hero" id="home">
 
       <div class="hero-background"></div>
 
@@ -19,9 +19,9 @@ export function Hero() {
         </h2>
 
         <p class="hero-description">
-          I build fast, scalable, and modern web applications using HTML, CSS,
-          JavaScript, Node.js, Spring Boot, Gitup and MySQL with a focus on clean UI
-          and exceptional user experience.
+          I build responsive web applications and backend APIs with JavaScript,
+          Node.js, Java, and Spring Boot. I use GitHub to manage source code,
+          with a focus on clear interfaces and maintainable code.
         </p>
 
         <div class="hero-buttons">
