@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://portfolio-gamma-kohl-17.vercel.app/sitemap.xml

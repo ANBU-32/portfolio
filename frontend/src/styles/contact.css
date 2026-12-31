@@ -234,6 +234,12 @@
 
 }
 
+.turnstile-container {
+    min-height: 65px;
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+
 
 
 /* =========================

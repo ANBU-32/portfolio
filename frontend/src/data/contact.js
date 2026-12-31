@@ -1,6 +1,9 @@
 import { getApiErrorMessage, sendMessage } from "../api/api.js";
 import { createSubmissionGuard } from "../utils/submission.js";
 
+const TURNSTILE_SCRIPT_URL =
+    "https://challenges.cloudflare.com/turnstile/v0/api.js";
+
 const contactItems = [
     {
         icon: "fa-solid fa-envelope",
@@ -128,6 +131,8 @@ export function Contact() {
                             <input id="contactHoneypot" name="honeypot" type="text" tabindex="-1" autocomplete="off">
                         </div>
 
+                        <div id="turnstileContainer" class="turnstile-container" aria-label="Spam verification"></div>
+
                         <button type="submit" class="send-btn">
                             <span>Send Message</span>
                             <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
@@ -154,7 +159,22 @@ export function initContact() {
     const status = document.getElementById("contactStatus");
     const button = form.querySelector(".send-btn");
     const buttonText = button.querySelector("span");
-    bindContactFormSubmission({ form, status, button, buttonText });
+    const turnstileSiteKey = import.meta.env?.VITE_TURNSTILE_SITE_KEY?.trim();
+    const turnstile = turnstileSiteKey
+        ? createTurnstile({
+            siteKey: turnstileSiteKey,
+            container: document.getElementById("turnstileContainer")
+        })
+        : null;
+
+    bindContactFormSubmission({
+        form,
+        status,
+        button,
+        buttonText,
+        getTurnstileToken: turnstile?.getToken,
+        resetTurnstile: turnstile?.reset
+    });
 }
 
 export function bindContactFormSubmission({
@@ -163,7 +183,9 @@ export function bindContactFormSubmission({
     button,
     buttonText,
     sendMessageFn = sendMessage,
-    formDataFactory = target => new FormData(target)
+    formDataFactory = target => new FormData(target),
+    getTurnstileToken = () => null,
+    resetTurnstile = () => {}
 }) {
     const submissionGuard = createSubmissionGuard();
 
@@ -183,6 +205,16 @@ export function bindContactFormSubmission({
             return;
         }
         data.name = name;
+        const turnstileToken = getTurnstileToken();
+        if (turnstileToken === false) {
+            status.textContent = "Please complete the spam verification.";
+            status.className = "contact-status";
+            status.classList.add("contact-status--error");
+            return;
+        }
+        if (turnstileToken) {
+            data.turnstileToken = turnstileToken;
+        }
 
         await submissionGuard(async () => {
             await submitContactForm({
@@ -191,10 +223,49 @@ export function bindContactFormSubmission({
                 status,
                 button,
                 buttonText,
-                sendMessageFn
+                sendMessageFn,
+                resetTurnstile
             });
         });
     });
+}
+
+export function createTurnstile({ siteKey, container, windowObject = window }) {
+    let token = null;
+    let widgetId = null;
+
+    const render = () => {
+        widgetId = windowObject.turnstile.render(container, {
+            sitekey: siteKey,
+            callback: value => { token = value; },
+            "expired-callback": () => { token = null; },
+            "error-callback": () => { token = null; }
+        });
+    };
+
+    if (windowObject.turnstile) {
+        render();
+    } else {
+        const existing = document.querySelector(`script[src="${TURNSTILE_SCRIPT_URL}"]`);
+        const script = existing || document.createElement("script");
+        if (!existing) {
+            script.src = TURNSTILE_SCRIPT_URL;
+            script.async = true;
+            script.defer = true;
+            document.head.appendChild(script);
+        }
+        script.addEventListener("load", render, { once: true });
+    }
+
+    return {
+        getToken: () => token || false,
+        reset: () => {
+            token = null;
+            if (widgetId !== null) {
+                windowObject.turnstile.reset(widgetId);
+            }
+        }
+    };
 }
 
 export function normalizeContactName(value) {
@@ -212,7 +283,8 @@ export async function submitContactForm({
     status,
     button,
     buttonText,
-    sendMessageFn = sendMessage
+    sendMessageFn = sendMessage,
+    resetTurnstile = () => {}
 }) {
     const originalText = buttonText.textContent;
 
@@ -224,6 +296,7 @@ export async function submitContactForm({
     try {
         await sendMessageFn(data);
         form.reset();
+        resetTurnstile();
         status.textContent = "Your message has been sent successfully.";
         status.classList.add("contact-status--success");
     } catch (error) {

@@ -120,6 +120,34 @@ test("contact submit handler skips invalid forms", async () => {
     assert.equal(calls, 0);
 });
 
+test("contact submit handler requires and submits a Turnstile token when configured", async () => {
+    const ui = createUi();
+    let calls = [];
+    bindContactFormSubmission({
+        ...ui,
+        formDataFactory: () => Object.entries(contactData),
+        getTurnstileToken: () => "turnstile-response",
+        sendMessageFn: async data => calls.push(data)
+    });
+
+    await ui.form.submit().pending;
+    assert.equal(calls[0].turnstileToken, "turnstile-response");
+
+    const incomplete = createUi();
+    calls = [];
+    bindContactFormSubmission({
+        ...incomplete,
+        formDataFactory: () => Object.entries(contactData),
+        getTurnstileToken: () => false,
+        sendMessageFn: async data => calls.push(data)
+    });
+
+    await incomplete.form.submit().pending;
+    assert.equal(calls.length, 0);
+    assert.equal(incomplete.status.textContent, "Please complete the spam verification.");
+    assert.deepEqual(incomplete.status.classes, ["contact-status--error"]);
+});
+
 test("contact form labels float above inputs and never overlap placeholders", async () => {
     const css = await readFile(new URL("../src/styles/contact.css", import.meta.url), "utf8");
 
