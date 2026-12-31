@@ -8,6 +8,7 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
+import java.util.IdentityHashMap;
 import java.util.Optional;
 
 @Service
@@ -62,8 +63,26 @@ public class ContactNotificationServiceImpl implements ContactNotificationServic
             message.setText(buildBody(contact));
             mailSender.get().send(message);
         } catch (Exception ex) {
-            log.warn("Contact notification failed for contact {}", contact.getId());
+            String exceptionClass = ex.getClass().getName();
+            Throwable rootCause = rootCause(ex);
+            String rootCauseClass = rootCause.getClass().getName();
+            log.warn("Contact notification failed for contact {}: {} (root cause: {})", contact.getId(), exceptionClass,
+                    rootCauseClass);
         }
+    }
+
+    private static Throwable rootCause(Throwable throwable) {
+        Throwable cause = throwable;
+        java.util.Set<Throwable> visited = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+        visited.add(cause);
+        while (cause.getCause() != null) {
+            Throwable next = cause.getCause();
+            if (!visited.add(next)) {
+                return cause;
+            }
+            cause = next;
+        }
+        return cause;
     }
 
     private String buildBody(Contact contact) {
