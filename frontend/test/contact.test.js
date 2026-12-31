@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { bindContactFormSubmission, normalizeContactName } from "../src/data/contact.js";
 
 function createForm(valid = true) {
@@ -117,6 +118,22 @@ test("contact submit handler skips invalid forms", async () => {
 
     await ui.form.submit().pending;
     assert.equal(calls, 0);
+});
+
+test("contact form labels float above inputs and never overlap placeholders", async () => {
+    const css = await readFile(new URL("../src/styles/contact.css", import.meta.url), "utf8");
+
+    const labelRule = css.match(/\.input-group label\s*\{([^}]*)\}/)?.[1] || "";
+
+    assert.match(labelRule, /top:\s*-10px/);
+    assert.match(labelRule, /left:\s*14px/);
+    assert.match(labelRule, /padding:\s*0\s*8px/);
+    assert.match(labelRule, /background:\s*#0b0b14/);
+    assert.match(labelRule, /font-size:\s*12px/);
+    assert.doesNotMatch(labelRule, /top:\s*16px/);
+
+    assert.match(css, /\.input-group input:focus\s*\+\s*label/);
+    assert.match(css, /\.input-group textarea:focus\s*\+\s*label/);
 });
 
 test("contact names are trimmed and accept letters, spaces, hyphens and apostrophes", () => {

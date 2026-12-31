@@ -1,6 +1,6 @@
 /* =========================
    CONTACT SECTION
-========================= */
+   ========================= */
 
 .contact-container {
     display: grid;
@@ -13,7 +13,7 @@
 
 /* =========================
    CONTACT INFO
-========================= */
+   ========================= */
 
 .contact-info {
     display: flex;
@@ -46,8 +46,8 @@
     transform: translateY(-6px);
 
     border-color: rgba(139, 92, 246, 0.6);
-
 }
+
 
 
 
@@ -73,7 +73,6 @@
 }
 
 
-
 .contact-icon i {
 
     font-size: 24px;
@@ -84,42 +83,10 @@
 
 
 
-.contact-details h3 {
-
-    font-size: 18px;
-
-    margin-bottom: 6px;
-
-    color: white;
-
-}
-
-
-
-.contact-details a,
-.contact-details p {
-
-    color: #b5b5b5;
-
-    font-size: 15px;
-
-    text-decoration: none;
-
-}
-
-
-
-.contact-details a:hover {
-
-    color: #a855f7;
-
-}
-
-
 
 /* =========================
    SOCIAL ICONS
-========================= */
+   ========================= */
 
 .social-links {
 
@@ -130,6 +97,7 @@
     margin-top: 15px;
 
 }
+
 
 
 
@@ -159,6 +127,7 @@
 
 
 
+
 .social-links a:hover {
 
     transform:translateY(-5px);
@@ -172,7 +141,7 @@
 
 /* =========================
    CONTACT FORM
-========================= */
+   ========================= */
 
 
 .contact-form {
@@ -237,41 +206,31 @@
 
 .input-group label {
 
-    position:absolute;
+    position: absolute;
 
-    left:18px;
+    left: 14px;
 
-    top:16px;
+    top: -10px;
 
-    color:#999;
+    padding: 0 8px;
 
-    font-size:15px;
+    background: #0b0b14;
 
-    pointer-events:none;
+    color: #999;
 
-    transition:.3s ease;
+    font-size: 12px;
+
+    pointer-events: none;
+
+    transition: .3s ease;
 
 }
 
 
-
 .input-group input:focus + label,
-.input-group input:not(:placeholder-shown) + label,
-.input-group textarea:focus + label,
-.input-group textarea:not(:placeholder-shown) + label {
+.input-group textarea:focus + label {
 
-
-    top:-10px;
-
-    left:14px;
-
-    padding:0 8px;
-
-    background:#0b0b14;
-
-    color:#a855f7;
-
-    font-size:12px;
+    color: #a855f7;
 
 }
 
@@ -279,7 +238,7 @@
 
 /* =========================
    BUTTON
-========================= */
+   ========================= */
 
 
 .send-btn {
@@ -307,7 +266,6 @@
     font-size:16px;
 
     font-weight:600;
-
 
     background:linear-gradient(
         135deg,
@@ -362,12 +320,14 @@
 
 
 
+
 /* =========================
    RESPONSIVE
-========================= */
+   ========================= */
 
 
 @media(max-width:900px){
+
 
 
     .contact-container {
@@ -390,6 +350,7 @@
 
 
 @media(max-width:500px){
+
 
 
     .contact-card {

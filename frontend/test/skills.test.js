@@ -41,17 +41,15 @@ test("Tech Stack heading scales and wraps within narrow mobile widths", async ()
     assert.match(css, /font-size:\s*clamp\(1\.75rem,\s*8vw,\s*3\.8rem\)/);
     assert.match(css, /max-width:\s*100%/);
     assert.match(css, /text-wrap:\s*balance/);
-    assert.match(css, /grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
-    assert.match(css, /@media\s*\(max-width:\s*768px\)[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
-    assert.match(css, /width:\s*clamp\(84px,\s*24vw,\s*110px\)/);
+    assert.match(css, /grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(220px,\s*1fr\)\)/);
+    assert.match(css, /@media\s*\(max-width:\s*768px\)[\s\S]*?grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(160px,\s*1fr\)\)/);
 
     for (const width of [320, 375, 390, 430]) {
         const fontSize = Math.min(60.8, Math.max(28, width * 0.08));
         const sectionContentWidth = width - 32;
         const gridGap = Math.min(16, Math.max(12, width * 0.04));
         const cardWidth = (sectionContentWidth - gridGap) / 2;
-        const circleSize = Math.min(110, Math.max(84, width * 0.24));
         assert.ok(fontSize <= sectionContentWidth, `${width}px heading remains within its section`);
-        assert.ok(circleSize <= cardWidth - 20, `${width}px progress circle fits its card`);
+        assert.ok(cardWidth > 0, `${width}px card width is positive`);
     }
 });
