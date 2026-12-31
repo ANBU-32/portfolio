@@ -75,6 +75,11 @@ body{
 
 }
 
+#password{
+    padding-right:60px;
+
+}
+
 .login-box label{
     display:block;
     margin-bottom:8px;
@@ -115,6 +120,22 @@ body{
 
 }
 
+.login-box button:focus-visible{
+
+    outline:2px solid #60a5fa;
+
+    outline-offset:2px;
+
+}
+
+.login-box input:focus-visible{
+
+    outline:2px solid #60a5fa;
+
+    outline-offset:2px;
+
+}
+
 .login-box input::placeholder{
 
     color:#94a3b8;
@@ -129,23 +150,23 @@ body{
 
 }
 
-.password-toggle{
+.login-box .password-toggle{
 
     position:absolute;
 
-    right:14px;
+    right:12px;
 
     top:50%;
 
     transform:translateY(-50%);
 
-    background:none;
+    background:transparent;
 
     border:none;
 
     cursor:pointer;
 
-    font-size:18px;
+    font-size:20px;
 
     line-height:1;
 
@@ -153,9 +174,9 @@ body{
 
     padding:0;
 
-    width:36px;
+    width:42px;
 
-    height:36px;
+    height:42px;
 
     display:flex;
 
@@ -165,15 +186,25 @@ body{
 
     border-radius:8px;
 
-    transition:color .2s;
+    transition:color .2s, background .2s, transform .2s;
 
 }
 
-.password-toggle:hover{
+.login-box .password-toggle:hover{
 
     color:#cbd5e1;
 
     background:rgba(255,255,255,.05);
+
+}
+
+.login-box .password-toggle:focus-visible{
+
+    outline:2px solid #60a5fa;
+
+    outline-offset:2px;
+
+    color:#fff;
 
 }
 

@@ -35,6 +35,7 @@ export function AdminLogin() {
                             type="button"
                             id="togglePassword"
                             aria-label="Toggle password visibility"
+                            aria-pressed="false"
                             class="password-toggle"
                         >
                             <span class="toggle-icon">👁️</span>
@@ -71,6 +72,7 @@ export function AdminLogin() {
             "aria-label",
             passwordVisible ? "Hide password" : "Show password"
         );
+        toggleBtn.setAttribute("aria-pressed", passwordVisible ? "true" : "false");
         toggleBtn.querySelector(".sr-only").textContent = passwordVisible
             ? "Hide password"
             : "Show password";
