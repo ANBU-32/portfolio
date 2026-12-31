@@ -23,13 +23,24 @@ export function AdminLogin() {
                     >
 
                     <label for="password">Password</label>
-                    <input
-                        type="password"
-                        id="password"
-                        placeholder="Password"
-                        autocomplete="current-password"
-                        required
-                    >
+                    <div class="password-input-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Password"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            id="togglePassword"
+                            aria-label="Toggle password visibility"
+                            class="password-toggle"
+                        >
+                            <span class="toggle-icon">👁️</span>
+                            <span class="sr-only">Show password</span>
+                        </button>
+                    </div>
 
                     <button id="loginBtn" type="submit">
                         Login
@@ -46,6 +57,24 @@ export function AdminLogin() {
     const form = document.getElementById("loginForm");
     const error = document.getElementById("error");
     const loginBtn = document.getElementById("loginBtn");
+    const passwordInput = document.getElementById("password");
+    const toggleBtn = document.getElementById("togglePassword");
+    const toggleIcon = document.getElementById("togglePassword").querySelector(".toggle-icon");
+
+    let passwordVisible = false;
+
+    toggleBtn.addEventListener("click", () => {
+        passwordVisible = !passwordVisible;
+        passwordInput.type = passwordVisible ? "text" : "password";
+        toggleIcon.textContent = passwordVisible ? "🙈" : "👁️";
+        toggleBtn.setAttribute(
+            "aria-label",
+            passwordVisible ? "Hide password" : "Show password"
+        );
+        toggleBtn.querySelector(".sr-only").textContent = passwordVisible
+            ? "Hide password"
+            : "Show password";
+    });
 
     form.addEventListener("submit", async (e) => {
 

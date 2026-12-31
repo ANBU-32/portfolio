@@ -168,3 +168,10 @@ export async function deleteExperience(id) {
         method: "DELETE"
     });
 }
+
+// CONTACT MESSAGE DELETE (admin)
+export async function deleteMessage(id) {
+    await apiRequest(`/contact/${id}`, {
+        method: "DELETE"
+    });
+}

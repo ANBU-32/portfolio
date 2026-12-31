@@ -12,6 +12,7 @@ import {
     updateExperience,
     deleteExperience,
     sendMessage,
+    deleteMessage,
     getApiErrorMessage
 } from "../src/api/api.js";
 
@@ -285,4 +286,26 @@ test("empty successful text responses are accepted", async t => {
     }));
 
     await assert.doesNotReject(deleteProject("project-1"));
+});
+
+test("contact message delete sends DELETE to contact endpoint with auth token", async t => {
+    setGlobal(t, "localStorage", mockStorage("admin-token"));
+    const requests = [];
+    setGlobal(t, "fetch", async (url, options) => {
+        requests.push({ url, options });
+        return {
+            ok: true,
+            headers: { get: () => "application/json" },
+            json: async () => ({})
+        };
+    });
+
+    await deleteMessage("message-1");
+
+    assert.equal(requests[0].url, "http://localhost:8080/api/contact/message-1");
+    assert.equal(requests[0].options.method, "DELETE");
+    assert.equal(
+        requests[0].options.headers.Authorization,
+        "Bearer admin-token"
+    );
 });
