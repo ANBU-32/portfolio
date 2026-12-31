@@ -121,6 +121,11 @@ export function Contact() {
                             <label for="contactMessage">Your Message</label>
                         </div>
 
+                        <div style="position:absolute;left:-9999px;opacity:0;" aria-hidden="true">
+                            <label for="contactHoneypot">Leave this field empty</label>
+                            <input id="contactHoneypot" name="honeypot" type="text" tabindex="-1" autocomplete="off">
+                        </div>
+
                         <button type="submit" class="send-btn">
                             <span>Send Message</span>
                             <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
@@ -230,3 +235,5 @@ export async function submitContactForm({
         buttonText.textContent = originalText;
     }
 }
+
+

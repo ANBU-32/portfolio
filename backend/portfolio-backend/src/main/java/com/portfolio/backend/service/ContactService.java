@@ -10,5 +10,7 @@ public interface ContactService {
 
     Contact saveMessage(Contact contact);
 
+    Contact saveMessage(Contact contact, String clientIp);
+
     void deleteMessage(String id);
 }

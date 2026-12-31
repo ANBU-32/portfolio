@@ -6,9 +6,11 @@ import com.portfolio.backend.entity.Project;
 import com.portfolio.backend.entity.Skill;
 import com.portfolio.backend.repository.ExperienceRepository;
 import com.portfolio.backend.repository.ContactRepository;
+import com.portfolio.backend.security.ContactRateLimiter;
 import com.portfolio.backend.repository.ProjectRepository;
 import com.portfolio.backend.repository.SkillRepository;
 import com.portfolio.backend.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -58,6 +60,14 @@ class PortfolioCrudControllerTests {
 
     @MockitoBean
     private ContactRepository contactRepository;
+
+    @Autowired
+    private ContactRateLimiter contactRateLimiter;
+
+    @BeforeEach
+    void resetRateLimiter() {
+        contactRateLimiter.reset();
+    }
 
     @Test
     void missingProjectGetPutAndDeleteReturnNotFound() throws Exception {
@@ -523,3 +533,4 @@ class PortfolioCrudControllerTests {
                 """;
     }
 }
+
