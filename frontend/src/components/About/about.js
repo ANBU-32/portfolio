@@ -14,7 +14,7 @@ export function About() {
 
                 <p class="profile-name">Anbuselvan V</p>
 
-                <p>B.E. Computer Science & Engineering</p>
+                <p>Bachelor of Engineering in Computer Science and Engineering</p>
 
             </div>
 
@@ -30,25 +30,11 @@ export function About() {
 
             <p>
 
-                I build user-friendly web applications, combining responsive
-                interfaces with backend APIs. My work includes JavaScript,
-                React, Java, and Spring Boot.
+                I am a Full Stack Developer with a Bachelor of Engineering in Computer Science and Engineering.
+                I build user-friendly web applications, combining responsive interfaces with backend APIs.
+                My work spans JavaScript, React, Node.js, Express.js, Spring Boot, MongoDB, and PostgreSQL through Supabase.
 
             </p>
-
-            <div class="stats">
-
-                <div class="stat">
-                    <h3>10+</h3>
-                    <span>Projects</span>
-                </div>
-
-                <div class="stat">
-                    <h3>6+</h3>
-                    <span>Technologies</span>
-                </div>
-
-            </div>
 
         </div>
 

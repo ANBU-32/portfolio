@@ -3,18 +3,31 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { Skills } from "../src/components/Skills/skills.js";
 
-test("skills section renders the five existing skills and three backend skills", () => {
+test("skills section renders six categories with no percentage ratings", () => {
     const markup = Skills();
-    assert.equal((markup.match(/class="skill-card"/g) || []).length, 8);
-    for (const [name, proficiency, icon] of [
-        ["Node.js", "80", "nodedotjs/339933"],
-        ["Express.js", "75", "express/ffffff"],
-        ["MongoDB", "70", "mongodb/47A248"]
-    ]) {
-        assert.match(markup, new RegExp(`<h3>${name.replace(".", "\\.")}</h3>`));
-        assert.match(markup, new RegExp(`<p>${proficiency}%</p>`));
-        assert.ok(markup.includes(icon));
+
+    for (const category of ["Programming Language", "Frontend", "Backend and Frameworks", "Databases", "Tools and Platforms", "Additional Technologies"]) {
+        assert.match(markup, new RegExp(`<h4>${category}</h4>`));
     }
+
+    for (const skill of ["HTML5", "CSS3", "JavaScript (ES6+)", "React.js", "Tailwind CSS"]) {
+        assert.ok(markup.includes(`<li>${skill}</li>`));
+    }
+
+    for (const skill of ["Spring Boot", "Node.js", "Express.js", "REST API Development", "JWT Authentication"]) {
+        assert.ok(markup.includes(`<li>${skill}</li>`));
+    }
+
+    for (const skill of ["MongoDB (previously used)", "PostgreSQL (currently used through Supabase)"]) {
+        assert.ok(markup.includes(`<li>${skill}</li>`));
+    }
+
+    for (const skill of ["Git", "GitHub", "Vercel", "Render", "Supabase"]) {
+        assert.ok(markup.includes(`<li>${skill}</li>`));
+    }
+
+    assert.doesNotMatch(markup, /\d+%/);
+    assert.doesNotMatch(markup, /class="skill-card"/);
 });
 
 test("Tech Stack heading scales and wraps within narrow mobile widths", async () => {

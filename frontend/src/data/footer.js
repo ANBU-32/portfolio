@@ -30,7 +30,7 @@ export function Footer() {
             <p>Full Stack Developer</p>
 
             <span>
-                I build web applications with Java, Spring Boot, JavaScript,
+                I build web applications with Spring Boot, JavaScript,
                 React, Node.js, and PostgreSQL.
             </span>
 
@@ -67,6 +67,16 @@ export function Footer() {
             <div class="footer-icons">
 
                 <a
+                    href="https://www.linkedin.com/in/anbuselvan-v-6b249a2b6/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn">
+
+                    <i class="fa-brands fa-linkedin"></i>
+
+                </a>
+
+                <a
                     href="https://github.com/ANBU-32"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -81,14 +91,6 @@ export function Footer() {
                     aria-label="Email">
 
                     <i class="fa-solid fa-envelope"></i>
-
-                </a>
-
-                <a
-                    href="tel:+916374242482"
-                    aria-label="Phone">
-
-                    <i class="fa-solid fa-phone"></i>
 
                 </a>
 

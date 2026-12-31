@@ -22,8 +22,6 @@ const projects = [
     description:
       "A browser-based library management app with create, read, update, and delete workflows, plus search and filtering backed by Local Storage.",
     tech: ["HTML", "CSS", "JavaScript"],
-    github: "#",
-    live: "#",
     image: library
   },
 
@@ -33,8 +31,6 @@ const projects = [
     description:
       "A responsive admin dashboard interface laid out with CSS Grid and Flexbox.",
     tech: ["HTML", "CSS", "Grid"],
-    github: "#",
-    live: "#",
     image: dashboard
   },
 
@@ -44,8 +40,6 @@ const projects = [
     description:
       "An animated developer portfolio built with JavaScript, GSAP, and Three.js.",
     tech: ["JavaScript", "GSAP", "Three.js"],
-    github: "#",
-    live: "#",
     image: portfolio
   }
 ];

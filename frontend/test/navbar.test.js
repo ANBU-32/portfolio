@@ -1,35 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { initNavbar, Navbar } from "../src/components/Navbar/navbar.js";
-
-function fakeElement() {
-    const listeners = new Map();
-    const attributes = new Map();
-    const classes = new Set();
-    return {
-        listeners,
-        attributes,
-        classes,
-        addEventListener(type, handler) {
-            listeners.set(type, handler);
-        },
-        setAttribute(name, value) { attributes.set(name, value); },
-        getAttribute(name) { return attributes.get(name) ?? null; },
-        focusCount: 0,
-        focus() { this.focusCount += 1; },
-        classList: {
-            add(name) { classes.add(name); },
-            remove(name) { classes.delete(name); },
-            toggle(name, force) {
-                if (force) classes.add(name);
-                else classes.delete(name);
-                return force;
-            },
-            contains(name) { return classes.has(name); }
-        }
-    };
-}
+import { Navbar } from "../src/components/Navbar/navbar.js";
 
 test("navbar is full width, static and retains all section links", async () => {
     const css = await readFile(new URL("../src/styles/navbar.css", import.meta.url), "utf8");
@@ -48,48 +20,32 @@ test("navbar is full width, static and retains all section links", async () => {
     }
 });
 
-test("mobile navigation toggles, closes on link activation and Escape restores toggle focus", t => {
-    const originalDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
-    const toggle = fakeElement();
-    toggle.setAttribute("aria-expanded", "false");
-    const link = fakeElement();
-    const links = fakeElement();
-    const documentListeners = new Map();
-    links.querySelectorAll = selector => {
-        assert.equal(selector, "a");
-        return [link];
-    };
-    globalThis.document = {
-        getElementById(id) {
-            if (id === "navToggle") return toggle;
-            if (id === "navLinks") return links;
-            return null;
-        },
-        addEventListener(type, handler) { documentListeners.set(type, handler); }
-    };
-    t.after(() => {
-        if (originalDocument) {
-            Object.defineProperty(globalThis, "document", originalDocument);
-        } else {
-            delete globalThis.document;
-        }
-    });
+test("mobile navigation keeps logo and button on the first row and links wrap onto their own row", async () => {
+    const css = await readFile(new URL("../src/styles/navbar.css", import.meta.url), "utf8");
 
-    assert.match(Navbar(), /aria-controls="navLinks"/);
-    initNavbar();
-    assert.equal(toggle.getAttribute("aria-expanded"), "false");
+    const mobileBlock = css.match(/@media\(max-width:\s*768px\)[\s\S]*$/)?.[0] || "";
+    assert.ok(mobileBlock.length > 0);
 
-    toggle.listeners.get("click")();
-    assert.equal(toggle.getAttribute("aria-expanded"), "true");
-    assert.equal(links.classList.contains("nav-links--open"), true);
+    const mobileContainer = mobileBlock.match(/\.nav-container\s*\{([^}]*)\}/)?.[1] || "";
+    assert.match(mobileContainer, /flex-wrap:\s*wrap/);
 
-    link.listeners.get("click")();
-    assert.equal(toggle.getAttribute("aria-expanded"), "false");
-    assert.equal(links.classList.contains("nav-links--open"), false);
+    const mobileLinks = mobileBlock.match(/\.nav-links\s*\{([^}]*)\}/)?.[1] || "";
+    assert.match(mobileLinks, /flex:\s*1\s+1\s+100%/);
+    assert.match(mobileLinks, /flex-wrap:\s*wrap/);
+});
 
-    toggle.listeners.get("click")();
-    documentListeners.get("keydown")({ key: "Escape" });
-    assert.equal(toggle.getAttribute("aria-expanded"), "false");
-    assert.equal(links.classList.contains("nav-links--open"), false);
-    assert.equal(toggle.focusCount, 1);
+test("mobile navigation has no hamburger toggle and keeps all section links accessible", async () => {
+    const css = await readFile(new URL("../src/styles/navbar.css", import.meta.url), "utf8");
+    const markup = Navbar();
+
+    assert.doesNotMatch(markup, /nav-toggle/);
+    assert.doesNotMatch(markup, /aria-controls="navLinks"/);
+    assert.doesNotMatch(markup, /aria-expanded/);
+    assert.doesNotMatch(markup, /id="navLinks"/);
+    assert.doesNotMatch(css, /\.nav-toggle\s*\{/);
+    assert.doesNotMatch(css, /\.nav-links--open\s*\{/);
+    for (const target of ["home", "about", "skills", "services", "projects", "experience", "contact"]) {
+        assert.ok(markup.includes(`href="#${target}"`));
+    }
+    assert.ok(markup.includes('class="nav-links"'));
 });

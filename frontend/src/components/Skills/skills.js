@@ -1,25 +1,3 @@
-function skillCard(name, percent, color, icon) {
-  return `
-    <div class="skill-card">
-
-        <div class="circle" style="--value:${percent};--color:${color};">
-
-            <div class="skill-icon">
-
-                <img src="${icon}" alt="${name}" loading="lazy" decoding="async">
-
-            </div>
-
-        </div>
-
-        <h3>${name}</h3>
-
-        <p>${percent}%</p>
-
-    </div>
-`;
-}
-
 export function Skills() {
 
 return `
@@ -30,7 +8,7 @@ return `
 
 <span>TECH STACK</span>
 
-<h2>Technologies I Love</h2>
+<h2>Technical Skills</h2>
 
 <p>
 
@@ -42,61 +20,107 @@ I work across frontend interfaces, backend APIs, and databases to build complete
 
 <div class="skills-grid">
 
-${skillCard(
-"HTML5",
-95,
-"#E34F26",
-"https://cdn.simpleicons.org/html5/E34F26"
-)}
+<div class="skill-category">
 
-${skillCard(
-"CSS3",
-90,
-"#1572B6",
-"https://cdn.simpleicons.org/css/1572B6"
-)}
+<h4>Programming Language</h4>
 
-${skillCard(
-"JavaScript",
-88,
-"#F7DF1E",
-"https://cdn.simpleicons.org/javascript/F7DF1E"
-)}
+<ul>
 
-${skillCard(
-"React",
-82,
-"#61DAFB",
-"https://cdn.simpleicons.org/react/61DAFB"
-)}
+<li>JavaScript (ES6+)</li>
 
-${skillCard(
-"GitHub",
-90,
-"#ffffff",
-"https://cdn.simpleicons.org/github/ffffff"
-)}
+</ul>
 
-${skillCard(
-"Node.js",
-80,
-"#339933",
-"https://cdn.simpleicons.org/nodedotjs/339933"
-)}
+</div>
 
-${skillCard(
-"Express.js",
-75,
-"#ffffff",
-"https://cdn.simpleicons.org/express/ffffff"
-)}
+<div class="skill-category">
 
-${skillCard(
-"MongoDB",
-70,
-"#47A248",
-"https://cdn.simpleicons.org/mongodb/47A248"
-)}
+<h4>Frontend</h4>
+
+<ul>
+
+<li>HTML5</li>
+
+<li>CSS3</li>
+
+<li>React.js</li>
+
+<li>Tailwind CSS</li>
+
+<li>Responsive Web Design</li>
+
+</ul>
+
+</div>
+
+<div class="skill-category">
+
+<h4>Backend and Frameworks</h4>
+
+<ul>
+
+<li>Node.js</li>
+
+<li>Express.js</li>
+
+<li>Spring Boot</li>
+
+<li>REST API Development</li>
+
+<li>JWT Authentication</li>
+
+</ul>
+
+</div>
+
+<div class="skill-category">
+
+<h4>Databases</h4>
+
+<ul>
+
+<li>MongoDB (previously used)</li>
+
+<li>PostgreSQL (currently used through Supabase)</li>
+
+</ul>
+
+</div>
+
+<div class="skill-category">
+
+<h4>Tools and Platforms</h4>
+
+<ul>
+
+<li>Git</li>
+
+<li>GitHub</li>
+
+<li>Supabase</li>
+
+<li>Vercel</li>
+
+<li>Render</li>
+
+</ul>
+
+</div>
+
+<div class="skill-category">
+
+<h4>Additional Technologies</h4>
+
+<ul>
+
+<li>GSAP</li>
+
+<li>Three.js</li>
+
+<li>ZIP file creation and extraction using Spring Boot</li>
+
+</ul>
+
+</div>
 
 </div>
 

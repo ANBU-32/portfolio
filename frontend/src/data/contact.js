@@ -9,15 +9,11 @@ const contactItems = [
         href: "mailto:anbumr983@gmail.com"
     },
     {
-        icon: "fa-solid fa-phone",
-        title: "Phone",
-        value: "+91 6374242482",
-        href: "tel:+916374242482"
-    },
-    {
-        icon: "fa-solid fa-location-dot",
-        title: "Location",
-        value: "Chennai, Tamil Nadu"
+        icon: "fa-brands fa-linkedin",
+        title: "LinkedIn",
+        value: "linkedin.com/in/anbuselvan-v-6b249a2b6/",
+        href: "https://www.linkedin.com/in/anbuselvan-v-6b249a2b6/",
+        external: true
     },
     {
         icon: "fa-brands fa-github",
@@ -64,6 +60,12 @@ export function Contact() {
                     ${contactItems.map(contactCard).join("")}
 
                     <div class="social-links" aria-label="Social links">
+                        <a href="https://www.linkedin.com/in/anbuselvan-v-6b249a2b6/"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="LinkedIn">
+                            <i class="fa-brands fa-linkedin"></i>
+                        </a>
                         <a href="https://github.com/ANBU-32"
                            target="_blank"
                            rel="noopener noreferrer"
@@ -86,7 +88,7 @@ export function Contact() {
                                    autocomplete="name"
                                    maxlength="100"
                                    required
-                                   placeholder=" ">
+                                   placeholder="John Doe">
                             <label for="contactName">Your Name</label>
                         </div>
 
@@ -97,7 +99,7 @@ export function Contact() {
                                    autocomplete="email"
                                    maxlength="254"
                                    required
-                                   placeholder=" ">
+                                   placeholder="you@example.com">
                             <label for="contactEmail">Email Address</label>
                         </div>
 
@@ -107,7 +109,7 @@ export function Contact() {
                                    type="text"
                                    maxlength="200"
                                    required
-                                   placeholder=" ">
+                                   placeholder="Project inquiry">
                             <label for="contactSubject">Subject</label>
                         </div>
 
@@ -117,7 +119,7 @@ export function Contact() {
                                       rows="7"
                                       maxlength="5000"
                                       required
-                                      placeholder=" "></textarea>
+                                      placeholder="Tell me about your project..."></textarea>
                             <label for="contactMessage">Your Message</label>
                         </div>
 
@@ -235,5 +237,4 @@ export async function submitContactForm({
         buttonText.textContent = originalText;
     }
 }
-
 

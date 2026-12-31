@@ -26,7 +26,7 @@ test("approved copy keeps established facts and removes unsupported filler", () 
 
     assert.match(hero, /GitHub|Node\.js/);
     assert.match(hero, /backend APIs/);
-    assert.match(about, /10\+/);
+    assert.match(about, /Bachelor of Engineering in Computer Science and Engineering/);
     assert.match(about, /<h2>/);
     assert.doesNotMatch(about, /<h1|<h4>/);
     assert.doesNotMatch(about, /100%|Dedication/);
@@ -37,6 +37,14 @@ test("approved copy keeps established facts and removes unsupported filler", () 
     assert.match(footer, /PostgreSQL/);
     assert.equal(footer.includes(String.fromCharCode(0x00a9)), false);
     assert.doesNotMatch(footer, /Â©|MySQL/);
+});
+
+test("project data contains no placeholder link URLs and MBBS links are valid", async () => {
+    const source = await readFile(new URL("../src/components/Projects/projects.js", import.meta.url), "utf8");
+    assert.doesNotMatch(source, /github:\s*"#"/);
+    assert.doesNotMatch(source, /live:\s*"#"/);
+    assert.match(source, /github:\s*"https:\/\/github\.com\/ANBU-32\/mbbs-iuk"/);
+    assert.match(source, /live:\s*"https:\/\/online-webpage\.vercel\.app\/"/);
 });
 
 test("project links hide missing and placeholder URLs and retain valid external links", () => {

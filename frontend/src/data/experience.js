@@ -6,9 +6,7 @@ export const experiences = [
         description:
             "I build responsive frontend interfaces and backend REST APIs for full stack web applications.",
         technologies: [
-            "Java",
             "Spring Boot",
-            "MySQL",
             "JavaScript"
         ]
     },

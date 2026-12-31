@@ -20,8 +20,8 @@ export function Hero() {
 
         <p class="hero-description">
           I build responsive web applications and backend APIs with JavaScript,
-          Node.js, Java, and Spring Boot. I use GitHub to manage source code,
-          with a focus on clear interfaces and maintainable code.
+          React, Node.js, Express.js, and Spring Boot. I focus on clear
+          interfaces, maintainable code, and reliable data layers.
         </p>
 
         <div class="hero-buttons">

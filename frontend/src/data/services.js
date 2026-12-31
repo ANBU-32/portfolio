@@ -6,7 +6,7 @@ export const services = [
         title: "Full Stack Development",
 
         description:
-        "I build web applications that bring together frontend interfaces and backend functionality."
+        "I build web applications that bring together frontend interfaces with JavaScript and React, and backend functionality with Spring Boot, Node.js, and Express.js."
     },
 
 
@@ -16,7 +16,7 @@ export const services = [
         title: "Frontend Development",
 
         description:
-        "I create responsive, interactive interfaces with clear and maintainable code."
+        "I create responsive, interactive interfaces with HTML5, CSS3, JavaScript, React.js, and Tailwind CSS."
     },
 
 
@@ -26,24 +26,24 @@ export const services = [
         title: "Backend Development",
 
         description:
-        "I develop REST APIs and backend functionality that works with application data."
+        "I develop REST APIs and backend functionality with Spring Boot, Node.js, and Express.js, including JWT Authentication."
     },
 
 
     {
         icon: "fa-solid fa-database",
 
-        title: "Database Design",
+        title: "Database Integration",
 
         description:
-        "I structure application data and organize database access."
+        "I structure application data using MongoDB and PostgreSQL through Supabase."
     },
 
 
     {
         icon: "fa-solid fa-mobile-screen",
 
-        title: "Responsive Design",
+        title: "Responsive Web Design",
 
         description:
         "I adapt website layouts and interactions for desktop, tablet, and mobile screens."
@@ -53,10 +53,10 @@ export const services = [
     {
         icon: "fa-solid fa-rocket",
 
-        title: "Performance Optimization",
+        title: "API Development",
 
         description:
-        "I review application performance and accessibility, then address identified issues."
+        "I build REST APIs with Spring Boot, Node.js, and Express.js, secured with JWT Authentication."
     }
 
 ];

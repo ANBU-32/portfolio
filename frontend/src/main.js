@@ -11,7 +11,7 @@ import "./styles/skills.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 
 import { guardAdminRoute } from "./admin/adminRoute.js";
-import { Navbar, initNavbar } from "./components/Navbar/navbar";
+import { Navbar } from "./components/Navbar/navbar";
 import { Hero } from "./components/Hero/hero";
 import { About } from "./components/About/about";
 import { Skills } from "./components/Skills/skills";
@@ -136,7 +136,6 @@ function renderPublicPage() {
         ${Footer()}
     `;
 
-    initNavbar();
     initFooter();
     initContact();
     startPublicEffects(version);

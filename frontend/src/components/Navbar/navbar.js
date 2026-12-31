@@ -11,20 +11,8 @@ return `
             AV
         </a>
 
-        <button
-            class="nav-toggle"
-            id="navToggle"
-            type="button"
-            aria-label="Toggle navigation"
-            aria-controls="navLinks"
-            aria-expanded="false">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
 
-
-        <ul class="nav-links" id="navLinks">
+        <ul class="nav-links">
 
             <li>
                 <a href="#home">Home</a>
@@ -54,6 +42,10 @@ return `
                 <a href="#contact">Contact</a>
             </li>
 
+            <li>
+                <a href="https://www.linkedin.com/in/anbuselvan-v-6b249a2b6/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </li>
+
         </ul>
 
 
@@ -72,43 +64,4 @@ return `
 
 `;
 
-}
-
-let navbarController;
-
-export function initNavbar() {
-    const toggle = document.getElementById("navToggle");
-    const links = document.getElementById("navLinks");
-
-    if (!toggle || !links) {
-        return;
-    }
-
-    navbarController?.abort();
-    const controller = new AbortController();
-    navbarController = controller;
-
-    const closeMenu = () => {
-        toggle.setAttribute("aria-expanded", "false");
-        links.classList.remove("nav-links--open");
-    };
-
-    toggle.addEventListener("click", () => {
-        const isOpen = toggle.getAttribute("aria-expanded") === "true";
-        toggle.setAttribute("aria-expanded", String(!isOpen));
-        links.classList.toggle("nav-links--open", !isOpen);
-    }, { signal: controller.signal });
-
-    links.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", closeMenu, {
-            signal: controller.signal
-        });
-    });
-
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            closeMenu();
-            toggle.focus();
-        }
-    }, { signal: controller.signal });
 }
