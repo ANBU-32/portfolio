@@ -9,8 +9,7 @@ export function createSubmissionGuard() {
         inFlight = true;
 
         try {
-            await operation();
-            return true;
+            return await operation();
         } finally {
             inFlight = false;
         }
