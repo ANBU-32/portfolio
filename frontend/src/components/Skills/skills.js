@@ -106,22 +106,6 @@ I work across frontend interfaces, backend APIs, and databases to build complete
 
 </div>
 
-<div class="skill-category">
-
-<h4>Additional Technologies</h4>
-
-<ul>
-
-<li>GSAP</li>
-
-<li>Three.js</li>
-
-<li>ZIP file creation and extraction using Spring Boot</li>
-
-</ul>
-
-</div>
-
 </div>
 
 </section>

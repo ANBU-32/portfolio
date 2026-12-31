@@ -3,12 +3,17 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { Skills } from "../src/components/Skills/skills.js";
 
-test("skills section renders six categories with no percentage ratings", () => {
+test("skills section renders five categories with no percentage ratings and no Additional Technologies category", () => {
     const markup = Skills();
 
-    for (const category of ["Programming Language", "Frontend", "Backend and Frameworks", "Databases", "Tools and Platforms", "Additional Technologies"]) {
+    for (const category of ["Programming Language", "Frontend", "Backend and Frameworks", "Databases", "Tools and Platforms"]) {
         assert.match(markup, new RegExp(`<h4>${category}</h4>`));
     }
+
+    assert.doesNotMatch(markup, /Additional Technologies/);
+    assert.doesNotMatch(markup, /GSAP/);
+    assert.doesNotMatch(markup, /Three\.js/);
+    assert.doesNotMatch(markup, /ZIP file creation/);
 
     for (const skill of ["HTML5", "CSS3", "JavaScript (ES6+)", "React.js", "Tailwind CSS"]) {
         assert.ok(markup.includes(`<li>${skill}</li>`));
