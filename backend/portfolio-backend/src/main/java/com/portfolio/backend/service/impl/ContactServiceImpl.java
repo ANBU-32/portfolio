@@ -1,11 +1,9 @@
 package com.portfolio.backend.service.impl;
 
 import com.portfolio.backend.entity.Contact;
-import com.portfolio.backend.event.ContactSavedEvent;
 import com.portfolio.backend.repository.ContactRepository;
 import com.portfolio.backend.security.TurnstileVerificationService;
 import com.portfolio.backend.service.ContactService;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,14 +18,11 @@ public class ContactServiceImpl implements ContactService {
 
     private final ContactRepository contactRepository;
     private final TurnstileVerificationService turnstileVerificationService;
-    private final ApplicationEventPublisher eventPublisher;
 
     public ContactServiceImpl(ContactRepository contactRepository,
-                             TurnstileVerificationService turnstileVerificationService,
-                             ApplicationEventPublisher eventPublisher) {
+                             TurnstileVerificationService turnstileVerificationService) {
         this.contactRepository = contactRepository;
         this.turnstileVerificationService = turnstileVerificationService;
-        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -78,7 +73,6 @@ public class ContactServiceImpl implements ContactService {
         }
 
         Contact saved = contactRepository.save(contact);
-        eventPublisher.publishEvent(new ContactSavedEvent(saved));
         return saved;
     }
 
